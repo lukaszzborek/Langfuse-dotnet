@@ -1,5 +1,7 @@
 using System.Text.Json;
 using Shouldly;
+using zborek.Langfuse.Models.DashboardWidget;
+using zborek.Langfuse.Models.Evaluation;
 using zborek.Langfuse.Models.Model;
 using zborek.Langfuse.Models.Score;
 
@@ -7,6 +9,41 @@ namespace zborek.Langfuse.Tests.Converters;
 
 public class EnumConverterTests
 {
+    #region Enums added in the latest OpenAPI sync
+
+    [Theory]
+    [InlineData(ModelScope.Project, "PROJECT")]
+    [InlineData(ModelScope.Organization, "ORGANIZATION")]
+    [InlineData(ModelScope.Langfuse, "LANGFUSE")]
+    public void ModelScope_RoundTripsAsUppercase(ModelScope value, string expected)
+    {
+        RoundTrip(value, expected);
+    }
+
+    [Theory]
+    [InlineData(DashboardWidgetView.ScoresBoolean, "scores-boolean")]
+    [InlineData(DashboardWidgetView.BillableUnits, "billable-units")]
+    public void DashboardWidgetView_RoundTripsAsKebabCase(DashboardWidgetView value, string expected)
+    {
+        RoundTrip(value, expected);
+    }
+
+    [Theory]
+    [InlineData(EvaluatorType.Decision_Model, "decision_model")]
+    public void EvaluatorType_RoundTripsAsLowercase(EvaluatorType value, string expected)
+    {
+        RoundTrip(value, expected);
+    }
+
+    private static void RoundTrip<T>(T value, string expected)
+    {
+        var json = JsonSerializer.Serialize(value);
+        json.ShouldBe($"\"{expected}\"");
+        JsonSerializer.Deserialize<T>(json).ShouldBe(value);
+    }
+
+    #endregion
+
     #region PricingTierOperator Tests
 
     [Theory]

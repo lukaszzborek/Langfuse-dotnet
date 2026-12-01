@@ -8,8 +8,10 @@
 ## Prompts
 
 ```
-GetPromptListAsync(PromptListRequest?) → PromptMetaListResponse
+GetPromptListV3Async(PromptListV3Request?) → PromptMetaListV3Response   // cursor pagination
+GetPromptListAsync(PromptListRequest?) → PromptMetaListResponse         // obsolete: v2 endpoint is deprecated
 GetPromptAsync(name, version?) → Prompt
+UpdatePromptVersionAsync(name, version, UpdatePromptVersionRequest) → Prompt   // add or remove labels
 CreatePromptAsync(CreatePromptRequest) → Prompt
 UpdatePromptAsync(name, CreatePromptRequest) → Prompt
 DeletePromptAsync(name)
@@ -119,6 +121,15 @@ DeleteMediaAsync(id)
 GetModelListAsync(ModelListRequest?) → PaginatedModels
 GetModelAsync(id) → Model
 CreateModelAsync(CreateModelRequest) → Model
+```
+
+Organization-level models need an organization API key:
+
+```
+GetOrganizationModelListAsync(OrganizationModelListRequest?) → PaginatedOrganizationModels
+GetOrganizationModelAsync(id) → OrganizationModel
+UpsertOrganizationModelAsync(UpsertOrganizationModelRequest) → OrganizationModel   // keyed by ModelName
+DeleteOrganizationModelAsync(id) → DeleteOrganizationModelResponse
 ```
 
 ## Metrics

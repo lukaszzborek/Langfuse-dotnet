@@ -12,7 +12,18 @@ public partial interface ILangfuseClient
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Paginated list of prompt metadata including names, versions, and labels</returns>
     /// <exception cref="LangfuseApiException">Thrown when an API error occurs</exception>
+    [Obsolete("The v2 prompt list endpoint is deprecated. Use GetPromptListV3Async.")]
     Task<PromptMetaListResponse> GetPromptListAsync(PromptListRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Retrieves a cursor-paginated list of prompts with their latest version, production version and shared tags
+    /// </summary>
+    /// <param name="request">Optional filter and pagination parameters</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>One page of prompts and the cursor for the next page</returns>
+    /// <exception cref="LangfuseApiException">Thrown when an API error occurs</exception>
+    Task<PromptMetaListV3Response> GetPromptListV3Async(PromptListV3Request? request = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>

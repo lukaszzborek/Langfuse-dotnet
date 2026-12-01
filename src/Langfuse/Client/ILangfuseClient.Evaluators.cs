@@ -7,8 +7,9 @@ public partial interface ILangfuseClient
 {
     /// <summary>
     ///     Creates an evaluator that defines how Langfuse should score data. Use
-    ///     <see cref="CreateLlmAsJudgeEvaluatorRequest" /> for LLM-as-a-judge evaluators or
-    ///     <see cref="CreateCodeEvaluatorRequest" /> for code evaluators
+    ///     <see cref="CreateLlmAsJudgeEvaluatorRequest" /> for LLM-as-a-judge evaluators,
+    ///     <see cref="CreateCodeEvaluatorRequest" /> for code evaluators or
+    ///     <see cref="CreateDecisionModelEvaluatorRequest" /> for decision-model evaluators
     /// </summary>
     /// <param name="request">Evaluator configuration</param>
     /// <param name="cancellationToken">Cancellation token</param>
@@ -48,7 +49,8 @@ public partial interface ILangfuseClient
     /// <summary>
     ///     Updates an evaluator by its stable identifier. Metadata-only changes
     ///     (<see cref="UpdateEvaluatorMetadataRequest" />) do not create a version; definition replacements
-    ///     (<see cref="UpdateLlmAsJudgeEvaluatorRequest" />, <see cref="UpdateCodeEvaluatorRequest" />) replace
+    ///     (<see cref="UpdateLlmAsJudgeEvaluatorRequest" />, <see cref="UpdateCodeEvaluatorRequest" />,
+    ///     <see cref="UpdateDecisionModelEvaluatorRequest" />) replace
     ///     the definition as a complete unit and create a new version. Evaluator type cannot change.
     /// </summary>
     /// <param name="evaluatorId">Stable evaluator identifier</param>

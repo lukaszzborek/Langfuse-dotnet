@@ -97,6 +97,33 @@ internal static class QueryStringHelper
     }
 
     /// <summary>
+    ///     Builds a query string from a v3 prompt list request
+    /// </summary>
+    /// <param name="request">The v3 prompt list request</param>
+    /// <returns>Query string</returns>
+    public static string BuildQueryString(PromptListV3Request? request)
+    {
+        if (request == null)
+        {
+            return string.Empty;
+        }
+
+        var parameters = new List<string>();
+
+        AddParameter(parameters, "name", request.Name);
+        AddParameter(parameters, "label", request.Label);
+        AddParameter(parameters, "tag", request.Tag);
+        AddParameter(parameters, "version", request.Version);
+        AddParameter(parameters, "cursor", request.Cursor);
+        AddParameter(parameters, "limit", request.Limit);
+        AddParameter(parameters, "fromUpdatedAt", request.FromUpdatedAt?.ToString("O"));
+        AddParameter(parameters, "toUpdatedAt", request.ToUpdatedAt?.ToString("O"));
+        AddParameter(parameters, "filter", request.Filter);
+
+        return parameters.Count > 0 ? "?" + string.Join("&", parameters) : string.Empty;
+    }
+
+    /// <summary>
     ///     Builds a query string from a skill list request
     /// </summary>
     /// <param name="request">The skill list request</param>
@@ -169,6 +196,28 @@ internal static class QueryStringHelper
 
         AddParameter(parameters, "page", request.Page);
         AddParameter(parameters, "limit", request.Limit);
+
+        return parameters.Count > 0 ? "?" + string.Join("&", parameters) : string.Empty;
+    }
+
+    /// <summary>
+    ///     Builds a query string from an organization model list request
+    /// </summary>
+    /// <param name="request">The organization model list request</param>
+    /// <returns>Query string</returns>
+    public static string BuildQueryString(OrganizationModelListRequest? request)
+    {
+        if (request == null)
+        {
+            return string.Empty;
+        }
+
+        var parameters = new List<string>();
+
+        AddParameter(parameters, "page", request.Page);
+        AddParameter(parameters, "limit", request.Limit);
+        AddParameter(parameters, "scope", request.Scope?.ToString().ToUpperInvariant());
+        AddParameter(parameters, "search", request.Search);
 
         return parameters.Count > 0 ? "?" + string.Join("&", parameters) : string.Empty;
     }

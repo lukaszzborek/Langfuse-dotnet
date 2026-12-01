@@ -158,30 +158,49 @@ public class PromptTests
         prodPrompt.Labels.ShouldContain("production");
     }
 
-    [Fact]
-    public async Task GetPromptListAsync_ReturnsPaginatedList()
+    [Fact(Skip = "GET /api/public/v3/prompts is on Langfuse main but not in release v4.90.0. Enable after the next release.")]
+    public async Task GetPromptListV3Async_ReturnsPaginatedList()
     {
         var client = CreateClient();
         var prefix = $"list-prompt-{Guid.NewGuid():N}";
 
-        var prompt1 = await client.CreatePromptAsync(new CreateTextPromptRequest
+        await client.CreatePromptAsync(new CreateTextPromptRequest
         {
             Name = $"{prefix}-1",
-            Prompt = "Prompt 1"
+            Prompt = "Prompt 1",
+            Labels = ["production"]
         }, TestContext.Current.CancellationToken);
-        var prompt2 = await client.CreatePromptAsync(new CreateTextPromptRequest
+        await client.CreatePromptAsync(new CreateTextPromptRequest
         {
             Name = $"{prefix}-2",
             Prompt = "Prompt 2"
         }, TestContext.Current.CancellationToken);
 
-        var result = await client.GetPromptListAsync(new PromptListRequest { Page = 1, Limit = 50 }, TestContext.Current.CancellationToken);
+        var filter = $$"""[{"type":"string","column":"name","operator":"starts with","value":"{{prefix}}"}]""";
+        var firstPage = await client.GetPromptListV3Async(new PromptListV3Request { Limit = 1, Filter = filter },
+            TestContext.Current.CancellationToken);
 
-        result.ShouldNotBeNull();
-        result.Data.ShouldNotBeNull();
-        result.Data.Length.ShouldBeGreaterThanOrEqualTo(2);
-        result.Data.ShouldContain(p => p.Name == $"{prefix}-1");
-        result.Data.ShouldContain(p => p.Name == $"{prefix}-2");
+        firstPage.Meta.Limit.ShouldBe(1);
+        firstPage.Meta.Cursor.ShouldNotBeNull();
+        firstPage.Data.Count.ShouldBe(1);
+
+        var secondPage = await client.GetPromptListV3Async(
+            new PromptListV3Request { Limit = 1, Filter = filter, Cursor = firstPage.Meta.Cursor },
+            TestContext.Current.CancellationToken);
+
+        secondPage.Data.Count.ShouldBe(1);
+        var prompts = firstPage.Data.Concat(secondPage.Data).ToList();
+        prompts.Select(p => p.Name).ShouldBe([$"{prefix}-1", $"{prefix}-2"], ignoreOrder: true);
+
+        var withProduction = prompts.Single(p => p.Name == $"{prefix}-1");
+        withProduction.Type.ShouldBe(PromptType.Text);
+        withProduction.LatestVersion.ShouldBe(1);
+        withProduction.ProductionVersion.ShouldBe(1);
+        withProduction.ProductionVersionCreatedAt.ShouldNotBeNull();
+
+        var withoutProduction = prompts.Single(p => p.Name == $"{prefix}-2");
+        withoutProduction.ProductionVersion.ShouldBeNull();
+        withoutProduction.ProductionVersionCreatedAt.ShouldBeNull();
     }
 
     [Fact]
@@ -204,6 +223,27 @@ public class PromptTests
         updated.ShouldNotBeNull();
         updated.Labels.ShouldContain("production");
         updated.Labels.ShouldContain("active");
+    }
+
+    [Fact]
+    public async Task UpdatePromptVersionAsync_RemovesLabels()
+    {
+        var client = CreateClient();
+        var promptName = $"test-prompt-{Guid.NewGuid():N}";
+        await client.CreatePromptAsync(new CreateTextPromptRequest
+        {
+            Name = promptName,
+            Prompt = "Test content",
+            Labels = ["draft", "staging"]
+        }, TestContext.Current.CancellationToken);
+
+        var updated = await client.UpdatePromptVersionAsync(promptName, 1, new UpdatePromptVersionRequest
+        {
+            RemoveLabels = ["draft"]
+        }, TestContext.Current.CancellationToken);
+
+        updated.Labels.ShouldNotContain("draft");
+        updated.Labels.ShouldContain("staging");
     }
 
     [Fact]
@@ -248,7 +288,9 @@ public class PromptTests
             Prompt = "Unique content"
         }, TestContext.Current.CancellationToken);
 
+#pragma warning disable CS0618 // The v2 list stays covered until it is removed from the API.
         var result = await client.GetPromptListAsync(new PromptListRequest
+#pragma warning restore CS0618
         {
             Name = uniqueName,
             Page = 1,
@@ -453,13 +495,9 @@ public class PromptTests
         }, TestContext.Current.CancellationToken);
 
         // Verify prompts exist
-        var promptsBeforeDelete = await client.GetPromptListAsync(new PromptListRequest
-        {
-            Name = promptName,
-            Page = 1,
-            Limit = 10
-        }, TestContext.Current.CancellationToken);
-        promptsBeforeDelete.Data.Length.ShouldBeGreaterThan(0);
+        var prompt = await client.GetPromptAsync(promptName, label: "latest",
+            cancellationToken: TestContext.Current.CancellationToken);
+        prompt.Version.ShouldBe(2);
 
         // Delete all versions
         await client.DeletePromptAsync(promptName, cancellationToken: TestContext.Current.CancellationToken);

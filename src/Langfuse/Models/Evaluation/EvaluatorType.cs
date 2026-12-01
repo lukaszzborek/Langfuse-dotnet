@@ -17,5 +17,10 @@ public enum EvaluatorType
     /// <summary>
     ///     Code evaluator.
     /// </summary>
-    Code
+    Code,
+
+    /// <summary>
+    ///     Decision-model evaluator.
+    /// </summary>
+    Decision_Model
 }
