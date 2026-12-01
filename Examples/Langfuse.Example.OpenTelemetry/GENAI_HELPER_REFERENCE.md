@@ -1,7 +1,7 @@
 # Gen AI OpenTelemetry Helper - Quick Reference
 
 A helper library for instrumenting Gen AI operations with OpenTelemetry following
-the [Gen AI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/).
+the [Gen AI Semantic Conventions](https://github.com/open-telemetry/semantic-conventions-genai).
 
 ## Quick Start
 
@@ -307,6 +307,6 @@ The helper automatically sets these OpenTelemetry attributes according to the se
 
 ## Learn More
 
-- [OpenTelemetry Gen AI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/)
+- [OpenTelemetry Gen AI Semantic Conventions](https://github.com/open-telemetry/semantic-conventions-genai)
 - [Langfuse Documentation](https://langfuse.com/docs)
 - [Example Code](./GenAiExamples.cs)

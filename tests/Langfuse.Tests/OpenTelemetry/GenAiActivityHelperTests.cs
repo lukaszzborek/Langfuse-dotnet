@@ -216,6 +216,32 @@ public class GenAiActivityHelperTests : IDisposable
         activity.GetTagItem(GenAiAttributes.UsageTotalTokens).ShouldBeNull();
     }
 
+    [Fact]
+    public void RecordResponse_OmitsZeroBreakdownsButKeepsZeroInputAndOutput()
+    {
+        using var activity = _activitySource.StartActivity("test");
+
+        GenAiActivityHelper.RecordResponse(activity,
+            new GenAiResponse { InputTokens = 0, OutputTokens = 0, CacheReadInputTokens = 0, ReasoningOutputTokens = 0 });
+
+        activity.ShouldNotBeNull();
+        activity.GetTagItem(GenAiAttributes.UsageInputTokens).ShouldBe(0);
+        activity.GetTagItem(GenAiAttributes.UsageOutputTokens).ShouldBe(0);
+        activity.GetTagItem(GenAiAttributes.UsageCacheReadInputTokens).ShouldBeNull();
+        activity.GetTagItem(GenAiAttributes.UsageReasoningOutputTokens).ShouldBeNull();
+    }
+
+    [Fact]
+    public void CreateChatCompletionActivity_NonStreaming_OmitsStream()
+    {
+        var config = new GenAiChatCompletionConfig { Model = "gpt-5", Provider = "openai", Stream = false };
+
+        using var activity = GenAiActivityHelper.CreateChatCompletionActivity(_activitySource, "test-chat", config);
+
+        activity.ShouldNotBeNull();
+        activity.GetTagItem(GenAiAttributes.RequestStream).ShouldBeNull();
+    }
+
 #pragma warning disable CS0618 // Verifies the obsolete double overload still forwards to the int overload.
     [Fact]
     public void SetTopK_ObsoleteDoubleOverload_WritesIntTag()
@@ -277,19 +303,6 @@ public class GenAiActivityHelperTests : IDisposable
 
         activity.ShouldNotBeNull();
         activity.GetTagItem(GenAiAttributes.PromptVariables).ShouldBeNull();
-    }
-
-    [Fact]
-    public void SetMainAgent_SetsOnlyProvidedValues()
-    {
-        using var activity = _activitySource.StartActivity("test");
-
-        GenAiActivityHelper.SetMainAgent(activity, "agent-1", "Planner");
-
-        activity.ShouldNotBeNull();
-        activity.GetTagItem(GenAiAttributes.MainAgentId).ShouldBe("agent-1");
-        activity.GetTagItem(GenAiAttributes.MainAgentName).ShouldBe("Planner");
-        activity.GetTagItem(GenAiAttributes.MainAgentDescription).ShouldBeNull();
     }
 
     [Fact]

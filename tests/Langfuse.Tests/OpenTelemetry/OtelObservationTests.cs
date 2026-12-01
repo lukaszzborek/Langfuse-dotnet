@@ -758,13 +758,14 @@ public class OtelObservationTests : IDisposable
         using var trace = new OtelLangfuseTrace("test-trace");
         using var generation = trace.CreateGeneration("test-generation", "gpt-5", "openai");
 
-        generation.SetStream(true);
+        generation.SetStream();
         generation.SetReasoningLevel("medium");
         generation.SetServiceTier("flex");
         generation.SetPreviousResponseId("resp_0");
         generation.SetResponseStatus("in_progress");
         generation.SetTimeToFirstChunk(TimeSpan.FromSeconds(1.5));
-        generation.SetConversationCompacted(true);
+        generation.SetConversationCompacted();
+        generation.SetResponseServiceTier("default");
         generation.SetReasoningOutputTokens(42);
         generation.SetCacheWriteInputTokens(8);
         generation.SetTotalCost(1.25m);
@@ -783,6 +784,7 @@ public class OtelObservationTests : IDisposable
         activity.GetTagItem(GenAiAttributes.ResponseStatus).ShouldBe("in_progress");
         activity.GetTagItem(GenAiAttributes.ResponseTimeToFirstChunk).ShouldBe(1.5);
         activity.GetTagItem(GenAiAttributes.ConversationCompacted).ShouldBe(true);
+        activity.GetTagItem(GenAiAttributes.ResponseServiceTier).ShouldBe("default");
         activity.GetTagItem(GenAiAttributes.UsageReasoningOutputTokens).ShouldBe(42);
         activity.GetTagItem(GenAiAttributes.UsageCacheWriteInputTokens).ShouldBe(8);
         activity.GetTagItem(GenAiAttributes.UsageCost).ShouldBe(1.25);
@@ -810,21 +812,6 @@ public class OtelObservationTests : IDisposable
         activity.GetTagItem(GenAiAttributes.SkillDescription).ShouldBe("Reads PDFs");
         activity.GetTagItem(GenAiAttributes.SkillSourceUri).ShouldBe("file:///skills/pdf");
         activity.GetTagItem(GenAiAttributes.SkillResourceName).ShouldBe("scripts/extract.py");
-    }
-
-    [Fact]
-    public void SetMainAgent_OnAnyObservation_SetsTags()
-    {
-        using var trace = new OtelLangfuseTrace("test-trace");
-        using var span = trace.CreateSpan("step");
-
-        span.SetMainAgent("agent-1", "Orchestrator", "Top-level agent");
-
-        var activity = span.Activity;
-        activity.ShouldNotBeNull();
-        activity.GetTagItem(GenAiAttributes.MainAgentId).ShouldBe("agent-1");
-        activity.GetTagItem(GenAiAttributes.MainAgentName).ShouldBe("Orchestrator");
-        activity.GetTagItem(GenAiAttributes.MainAgentDescription).ShouldBe("Top-level agent");
     }
 
     [Fact]

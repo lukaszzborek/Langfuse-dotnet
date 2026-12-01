@@ -254,11 +254,11 @@ public class OtelGeneration : OtelObservation
     }
 
     /// <summary>
-    ///     Sets whether this generation request was made in streaming mode.
+    ///     Marks this generation request as streaming. Non-streaming requests leave the attribute unset.
     /// </summary>
-    public void SetStream(bool stream)
+    public void SetStream()
     {
-        Activity?.SetTag(GenAiAttributes.RequestStream, stream);
+        Activity?.SetTag(GenAiAttributes.RequestStream, true);
     }
 
     /// <summary>
@@ -286,11 +286,20 @@ public class OtelGeneration : OtelObservation
     }
 
     /// <summary>
-    ///     Sets the lifecycle status of the response (e.g., "queued", "in_progress", "completed", "failed", "cancelled").
+    ///     Sets the lifecycle status of the response (e.g., "queued", "in_progress", "completed", "incomplete", "failed",
+    ///     "cancelled").
     /// </summary>
     public void SetResponseStatus(string status)
     {
         Activity?.SetTag(GenAiAttributes.ResponseStatus, status);
+    }
+
+    /// <summary>
+    ///     Sets the service tier the provider used for the response.
+    /// </summary>
+    public void SetResponseServiceTier(string serviceTier)
+    {
+        Activity?.SetTag(GenAiAttributes.ResponseServiceTier, serviceTier);
     }
 
     /// <summary>
@@ -302,11 +311,12 @@ public class OtelGeneration : OtelObservation
     }
 
     /// <summary>
-    ///     Marks whether the conversation context is a compacted view of a prior conversation.
+    ///     Marks the conversation context as a compacted view of a prior conversation.
+    ///     Call it only when compaction was applied; otherwise leave the attribute unset.
     /// </summary>
-    public void SetConversationCompacted(bool compacted)
+    public void SetConversationCompacted()
     {
-        Activity?.SetTag(GenAiAttributes.ConversationCompacted, compacted);
+        Activity?.SetTag(GenAiAttributes.ConversationCompacted, true);
     }
 
     /// <summary>

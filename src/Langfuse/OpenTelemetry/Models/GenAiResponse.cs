@@ -101,7 +101,7 @@ public class GenAiResponse
     public int? ImageCacheReadInputTokens { get; init; }
 
     /// <summary>
-    ///     The lifecycle status of the response (e.g., "queued", "in_progress", "completed", "failed", "cancelled").
+    ///     The lifecycle status of the response (e.g., "queued", "in_progress", "completed", "incomplete", "failed", "cancelled").
     /// </summary>
     public string? Status { get; init; }
 

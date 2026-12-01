@@ -149,7 +149,6 @@ SetMetadata(string key, object value)
 SetLevel(LangfuseObservationLevel)  // DEBUG, INFO, WARNING, ERROR
 SetTag(string key, object? value)
 SetStatusMessage(string)
-SetMainAgent(id?, name?, description?)  // top-level agent of the process
 Skip()          // don't export this observation
 EndObservation() // explicitly end
 Dispose()       // ends the observation
@@ -222,13 +221,14 @@ SetCacheReadInputTokens(int)
 SetCacheWriteInputTokens(int)
 SetReasoningOutputTokens(int)
 SetTotalCost(decimal)           // gen_ai.usage.cost, Langfuse "total" cost
-SetStream(bool)
+SetStream()                     // only for streaming requests
 SetReasoningLevel(string)       // "low", "medium", "high"
 SetServiceTier(string)          // requested tier: "auto", "flex", "priority"
 SetPreviousResponseId(string)
-SetResponseStatus(string)       // "queued", "in_progress", "completed", "failed", "cancelled"
+SetResponseStatus(string)       // "queued", "in_progress", "completed", "incomplete", "failed", "cancelled"
+SetResponseServiceTier(string)  // tier the provider used
 SetTimeToFirstChunk(TimeSpan)
-SetConversationCompacted(bool)
+SetConversationCompacted()      // only when compaction was applied
 SetPromptVariables(IEnumerable<KeyValuePair<string, string>>)  // gen_ai.prompt.variables as a JSON object
 SetInputMessagesRef(string)     // URI of externally stored content
 SetOutputMessagesRef(string)
