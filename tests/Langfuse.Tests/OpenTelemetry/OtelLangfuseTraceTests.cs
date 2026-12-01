@@ -534,6 +534,18 @@ public class OtelLangfuseTraceTests : IDisposable
         agentActivity.GetTagItem(LangfuseAttributes.ObservationType).ShouldBe(LangfuseAttributes.ObservationTypeAgent);
     }
 
+    [Fact]
+    public void CreateAgent_RecordsInProcessInvokeAgent()
+    {
+        using var trace = new OtelLangfuseTrace("test-trace");
+        using var agent = trace.CreateAgent("test-agent", "agent-123");
+
+        var agentActivity = _capturedActivities.ToList().FirstOrDefault(a => a.DisplayName == "test-agent");
+        agentActivity.ShouldNotBeNull();
+        agentActivity.Kind.ShouldBe(ActivityKind.Internal);
+        agentActivity.GetTagItem(GenAiAttributes.OperationName).ShouldBe(GenAiOperationNames.InvokeAgent);
+    }
+
 
     [Fact]
     public void CreateSpan_CreatesChildOfTraceActivity()

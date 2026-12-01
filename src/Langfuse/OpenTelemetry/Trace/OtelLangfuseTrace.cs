@@ -495,14 +495,17 @@ public class OtelLangfuseTrace : IOtelLangfuseTrace
             return new OtelAgent(null);
         }
 
-        var config = new GenAiAgentConfig
+        // The agent runs in this process, so the spec records it as an internal invoke_agent span.
+        var activity = _activitySource.StartActivity(name);
+        activity?.SetTag(LangfuseAttributes.ObservationType, LangfuseAttributes.ObservationTypeAgent);
+        activity?.SetTag(GenAiAttributes.OperationName, GenAiOperationNames.InvokeAgent);
+        activity?.SetTag(GenAiAttributes.AgentId, agentId);
+        activity?.SetTag(GenAiAttributes.AgentName, name);
+        if (!string.IsNullOrEmpty(description))
         {
-            Id = agentId,
-            Name = name,
-            Description = description
-        };
+            activity?.SetTag(GenAiAttributes.AgentDescription, description);
+        }
 
-        var activity = GenAiActivityHelper.CreateAgentActivity(_activitySource, name, config);
         var agent = new OtelAgent(activity);
 
         if (input != null)
@@ -512,6 +515,105 @@ public class OtelLangfuseTrace : IOtelLangfuseTrace
 
         configure?.Invoke(agent);
         return agent;
+    }
+
+    /// <inheritdoc />
+    public OtelRetriever CreateRetriever(
+        string name,
+        string? query = null,
+        string? dataSourceId = null,
+        Action<OtelRetriever>? configure = null)
+    {
+        if (!HasActiveTrace)
+        {
+            return new OtelRetriever(null);
+        }
+
+        var activity = GenAiActivityHelper.CreateRetrievalActivity(_activitySource, name, query, dataSourceId);
+        var retriever = new OtelRetriever(activity);
+
+        if (!string.IsNullOrEmpty(query))
+        {
+            retriever.SetInput(query);
+        }
+
+        configure?.Invoke(retriever);
+        return retriever;
+    }
+
+    /// <inheritdoc />
+    public OtelMemory CreateMemoryOperation(
+        string name,
+        string memoryOperation,
+        string? memoryStoreId = null,
+        object? input = null,
+        Action<OtelMemory>? configure = null)
+    {
+        if (!HasActiveTrace)
+        {
+            return new OtelMemory(null);
+        }
+
+        var activity = GenAiActivityHelper.CreateMemoryActivity(_activitySource, name, memoryOperation, memoryStoreId);
+        var memory = new OtelMemory(activity);
+
+        if (input != null)
+        {
+            memory.SetInput(input);
+        }
+
+        configure?.Invoke(memory);
+        return memory;
+    }
+
+    /// <inheritdoc />
+    public OtelEvaluator CreateEvaluator(string name, object? input = null, Action<OtelEvaluator>? configure = null)
+    {
+        if (!HasActiveTrace)
+        {
+            return new OtelEvaluator(null);
+        }
+
+        var evaluator = new OtelEvaluator(GenAiActivityHelper.CreateObservationActivity(
+            _activitySource, name, LangfuseAttributes.ObservationTypeEvaluator));
+
+        if (input != null)
+        {
+            evaluator.SetInput(input);
+        }
+
+        configure?.Invoke(evaluator);
+        return evaluator;
+    }
+
+    /// <inheritdoc />
+    public OtelSpan CreateChain(string name, object? input = null, Action<OtelSpan>? configure = null)
+    {
+        return CreateTypedSpan(name, LangfuseAttributes.ObservationTypeChain, input, configure);
+    }
+
+    /// <inheritdoc />
+    public OtelSpan CreateGuardrail(string name, object? input = null, Action<OtelSpan>? configure = null)
+    {
+        return CreateTypedSpan(name, LangfuseAttributes.ObservationTypeGuardrail, input, configure);
+    }
+
+    private OtelSpan CreateTypedSpan(string name, string observationType, object? input, Action<OtelSpan>? configure)
+    {
+        if (!HasActiveTrace)
+        {
+            return new OtelSpan(null);
+        }
+
+        var span = new OtelSpan(GenAiActivityHelper.CreateObservationActivity(_activitySource, name, observationType));
+
+        if (input != null)
+        {
+            span.SetInput(input);
+        }
+
+        configure?.Invoke(span);
+        return span;
     }
 
     /// <summary>

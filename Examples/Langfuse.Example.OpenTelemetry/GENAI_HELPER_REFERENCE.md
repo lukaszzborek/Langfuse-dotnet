@@ -52,12 +52,16 @@ GenAiActivityHelper.CreateChatCompletionActivity(
 - `Temperature`: Sampling temperature (0.0-2.0)
 - `MaxTokens`: Maximum tokens to generate
 - `TopP`: Nucleus sampling parameter
-- `TopK`: Top-k sampling parameter
+- `TopK`: Top-k sampling parameter (integer)
 - `FrequencyPenalty`: Frequency penalty (-2.0 to 2.0)
 - `PresencePenalty`: Presence penalty (-2.0 to 2.0)
 - `ChoiceCount`: Number of completions to generate
 - `Seed`: Seed for deterministic generation
 - `ConversationId`: Unique conversation identifier
+- `Stream`: Whether the request is made in streaming mode
+- `ReasoningLevel`: Requested reasoning effort (e.g., "low", "medium", "high")
+- `ServiceTier`: Requested service tier (e.g., "auto", "flex", "priority")
+- `PreviousResponseId`: Previous response used as context
 
 ### Text Completion
 
@@ -274,7 +278,7 @@ The helper automatically sets these OpenTelemetry attributes according to the se
 | `gen_ai.response.id`               | string | Unique response identifier                                       |
 | `gen_ai.request.temperature`       | double | Temperature parameter                                            |
 | `gen_ai.request.top_p`             | double | Top-p parameter                                                  |
-| `gen_ai.request.top_k`             | double | Top-k parameter                                                  |
+| `gen_ai.request.top_k`             | int    | Top-k parameter                                                  |
 | `gen_ai.request.max_tokens`        | int    | Max tokens parameter                                             |
 | `gen_ai.request.frequency_penalty` | double | Frequency penalty                                                |
 | `gen_ai.request.presence_penalty`  | double | Presence penalty                                                 |
@@ -282,7 +286,10 @@ The helper automatically sets these OpenTelemetry attributes according to the se
 | `gen_ai.request.seed`              | int    | Seed for reproducibility                                         |
 | `gen_ai.usage.input_tokens`        | int    | Input token count                                                |
 | `gen_ai.usage.output_tokens`       | int    | Output token count                                               |
-| `gen_ai.response.finish_reasons`   | string | Comma-separated finish reasons                                   |
+| `gen_ai.usage.total_tokens`        | int    | Input + output tokens (Langfuse extension, not in semconv)       |
+| `gen_ai.response.finish_reasons`   | string[] | Finish reason for each choice                                  |
+| `gen_ai.request.service_tier`      | string | Requested service tier                                           |
+| `gen_ai.response.service_tier`     | string | Service tier the provider used                                   |
 | `gen_ai.conversation.id`           | string | Conversation identifier                                          |
 | `gen_ai.tool.name`                 | string | Tool/function name                                               |
 | `gen_ai.tool.type`                 | string | Tool type                                                        |
