@@ -56,7 +56,7 @@ The application will:
 ### Gen AI Semantic Conventions Examples
 
 Run examples specifically demonstrating Gen AI operations
-following [OpenTelemetry Gen AI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/):
+following [OpenTelemetry Gen AI Semantic Conventions](https://github.com/open-telemetry/semantic-conventions-genai):
 
 ```bash
 dotnet run genai
@@ -311,4 +311,4 @@ The helper automatically sets these OpenTelemetry attributes:
 - [Langfuse Documentation](https://langfuse.com/docs)
 - [OpenTelemetry .NET Documentation](https://opentelemetry.io/docs/languages/net/)
 - [Langfuse OpenTelemetry Integration](https://langfuse.com/docs/integrations/opentelemetry)
-- [OpenTelemetry Gen AI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/)
+- [OpenTelemetry Gen AI Semantic Conventions](https://github.com/open-telemetry/semantic-conventions-genai)

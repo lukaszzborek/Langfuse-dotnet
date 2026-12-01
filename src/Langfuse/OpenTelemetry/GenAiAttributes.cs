@@ -113,7 +113,7 @@ public static class GenAiAttributes
     public const string ResponseFinishReasons = "gen_ai.response.finish_reasons";
 
     /// <summary>
-    ///     The lifecycle status of the response (e.g., "queued", "in_progress", "completed", "failed", "cancelled").
+    ///     The lifecycle status of the response (e.g., "queued", "in_progress", "completed", "incomplete", "failed", "cancelled").
     /// </summary>
     public const string ResponseStatus = "gen_ai.response.status";
 
@@ -393,17 +393,18 @@ public static class GenAiAttributes
     public const string DataSourceId = "gen_ai.data_source.id";
 
     /// <summary>
-    ///     Identifier of the top-level agent in the process.
+    ///     Stable, provider-assigned identifier of the top-level agent in the process. This is a resource attribute:
+    ///     set it on the OpenTelemetry resource, not on spans, and only when such an identifier exists.
     /// </summary>
     public const string MainAgentId = "gen_ai.main_agent.id";
 
     /// <summary>
-    ///     Human-readable name of the top-level agent in the process.
+    ///     Human-readable name of the top-level agent in the process. This is a resource attribute.
     /// </summary>
     public const string MainAgentName = "gen_ai.main_agent.name";
 
     /// <summary>
-    ///     Description of the top-level agent in the process.
+    ///     Description of the top-level agent in the process. This is a resource attribute.
     /// </summary>
     public const string MainAgentDescription = "gen_ai.main_agent.description";
 

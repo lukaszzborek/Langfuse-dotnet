@@ -8,7 +8,7 @@ namespace zborek.Langfuse.OpenTelemetry;
 
 /// <summary>
 ///     Helper class for creating OpenTelemetry activities with Gen AI semantic conventions.
-///     Based on: https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/
+///     Based on: https://github.com/open-telemetry/semantic-conventions-genai
 /// </summary>
 public static class GenAiActivityHelper
 {
@@ -85,9 +85,10 @@ public static class GenAiActivityHelper
             activity.SetTag(GenAiAttributes.RequestStopSequences, config.StopSequences);
         }
 
-        if (config.Stream.HasValue)
+        // The spec treats an unset value as non-streaming, so false is never emitted.
+        if (config.Stream == true)
         {
-            activity.SetTag(GenAiAttributes.RequestStream, config.Stream.Value);
+            activity.SetTag(GenAiAttributes.RequestStream, true);
         }
 
         if (!string.IsNullOrEmpty(config.ReasoningLevel))
@@ -616,33 +617,6 @@ public static class GenAiActivityHelper
     }
 
     /// <summary>
-    ///     Sets the top-level (main) agent of the process on an activity.
-    /// </summary>
-    public static void SetMainAgent(Activity? activity, string? id = null, string? name = null,
-        string? description = null)
-    {
-        if (activity == null)
-        {
-            return;
-        }
-
-        if (!string.IsNullOrEmpty(id))
-        {
-            activity.SetTag(GenAiAttributes.MainAgentId, id);
-        }
-
-        if (!string.IsNullOrEmpty(name))
-        {
-            activity.SetTag(GenAiAttributes.MainAgentName, name);
-        }
-
-        if (!string.IsNullOrEmpty(description))
-        {
-            activity.SetTag(GenAiAttributes.MainAgentDescription, description);
-        }
-    }
-
-    /// <summary>
     ///     Records the completion start time (Time to First Token) on an activity.
     /// </summary>
     public static void RecordCompletionStartTime(Activity? activity, DateTimeOffset? startTime = null)
@@ -734,7 +708,7 @@ public static class GenAiActivityHelper
 
         SetTagIfValue(activity, GenAiAttributes.UsageInputTokens, response.InputTokens);
         SetTagIfValue(activity, GenAiAttributes.UsageOutputTokens, response.OutputTokens);
-        SetTagIfValue(activity, GenAiAttributes.UsageCacheReadInputTokens, response.CacheReadInputTokens);
+        SetTagIfNonZero(activity, GenAiAttributes.UsageCacheReadInputTokens, response.CacheReadInputTokens);
 
         if (response.InputTokens.HasValue || response.OutputTokens.HasValue)
         {
@@ -743,17 +717,17 @@ public static class GenAiActivityHelper
                 (response.InputTokens ?? 0) + (response.OutputTokens ?? 0));
         }
 
-        SetTagIfValue(activity, GenAiAttributes.UsageCacheWriteInputTokens, response.CacheWriteInputTokens);
-        SetTagIfValue(activity, GenAiAttributes.UsageReasoningOutputTokens, response.ReasoningOutputTokens);
-        SetTagIfValue(activity, GenAiAttributes.UsageTextInputTokens, response.TextInputTokens);
-        SetTagIfValue(activity, GenAiAttributes.UsageTextOutputTokens, response.TextOutputTokens);
-        SetTagIfValue(activity, GenAiAttributes.UsageTextCacheReadInputTokens, response.TextCacheReadInputTokens);
-        SetTagIfValue(activity, GenAiAttributes.UsageAudioInputTokens, response.AudioInputTokens);
-        SetTagIfValue(activity, GenAiAttributes.UsageAudioOutputTokens, response.AudioOutputTokens);
-        SetTagIfValue(activity, GenAiAttributes.UsageAudioCacheReadInputTokens, response.AudioCacheReadInputTokens);
-        SetTagIfValue(activity, GenAiAttributes.UsageImageInputTokens, response.ImageInputTokens);
-        SetTagIfValue(activity, GenAiAttributes.UsageImageOutputTokens, response.ImageOutputTokens);
-        SetTagIfValue(activity, GenAiAttributes.UsageImageCacheReadInputTokens, response.ImageCacheReadInputTokens);
+        SetTagIfNonZero(activity, GenAiAttributes.UsageCacheWriteInputTokens, response.CacheWriteInputTokens);
+        SetTagIfNonZero(activity, GenAiAttributes.UsageReasoningOutputTokens, response.ReasoningOutputTokens);
+        SetTagIfNonZero(activity, GenAiAttributes.UsageTextInputTokens, response.TextInputTokens);
+        SetTagIfNonZero(activity, GenAiAttributes.UsageTextOutputTokens, response.TextOutputTokens);
+        SetTagIfNonZero(activity, GenAiAttributes.UsageTextCacheReadInputTokens, response.TextCacheReadInputTokens);
+        SetTagIfNonZero(activity, GenAiAttributes.UsageAudioInputTokens, response.AudioInputTokens);
+        SetTagIfNonZero(activity, GenAiAttributes.UsageAudioOutputTokens, response.AudioOutputTokens);
+        SetTagIfNonZero(activity, GenAiAttributes.UsageAudioCacheReadInputTokens, response.AudioCacheReadInputTokens);
+        SetTagIfNonZero(activity, GenAiAttributes.UsageImageInputTokens, response.ImageInputTokens);
+        SetTagIfNonZero(activity, GenAiAttributes.UsageImageOutputTokens, response.ImageOutputTokens);
+        SetTagIfNonZero(activity, GenAiAttributes.UsageImageCacheReadInputTokens, response.ImageCacheReadInputTokens);
 
         if (!string.IsNullOrEmpty(response.Status))
         {
@@ -1426,6 +1400,15 @@ public static class GenAiActivityHelper
     private static void SetTagIfValue(Activity activity, string key, int? value)
     {
         if (value.HasValue)
+        {
+            activity.SetTag(key, value.Value);
+        }
+    }
+
+    // The spec recommends usage breakdowns only when non-zero; a zero breakdown carries no information.
+    private static void SetTagIfNonZero(Activity activity, string key, int? value)
+    {
+        if (value is > 0)
         {
             activity.SetTag(key, value.Value);
         }
