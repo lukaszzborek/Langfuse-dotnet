@@ -31,7 +31,10 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 10.0.x
+        # Tests also target net8.0, which needs its own runtime.
+        dotnet-version: |
+          8.0.x
+          10.0.x
     - name: Run tests (Langfuse v4 dual mode, all tests)
       run: dotnet test --configuration Release
 
@@ -44,7 +47,10 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 10.0.x
+        # Tests also target net8.0, which needs its own runtime.
+        dotnet-version: |
+          8.0.x
+          10.0.x
     - name: Run tests (Langfuse v4 events_only mode)
       run: dotnet test --configuration Release
 
