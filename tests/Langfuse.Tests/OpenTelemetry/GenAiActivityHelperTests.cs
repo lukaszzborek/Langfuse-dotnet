@@ -194,6 +194,42 @@ public class GenAiActivityHelperTests : IDisposable
 #pragma warning restore CS0618
 
     [Fact]
+    public void RecordResponse_SetsTotalTokensExcludingModalityBreakdown()
+    {
+        using var activity = _activitySource.StartActivity("test");
+
+        GenAiActivityHelper.RecordResponse(activity,
+            new GenAiResponse { InputTokens = 50, OutputTokens = 100, TextInputTokens = 45, ImageInputTokens = 5 });
+
+        activity.ShouldNotBeNull();
+        activity.GetTagItem(GenAiAttributes.UsageTotalTokens).ShouldBe(150);
+    }
+
+    [Fact]
+    public void RecordResponse_WithoutInputOrOutputTokens_OmitsTotalTokens()
+    {
+        using var activity = _activitySource.StartActivity("test");
+
+        GenAiActivityHelper.RecordResponse(activity, new GenAiResponse { TextInputTokens = 5 });
+
+        activity.ShouldNotBeNull();
+        activity.GetTagItem(GenAiAttributes.UsageTotalTokens).ShouldBeNull();
+    }
+
+#pragma warning disable CS0618 // Verifies the obsolete double overload still forwards to the int overload.
+    [Fact]
+    public void SetTopK_ObsoleteDoubleOverload_WritesIntTag()
+    {
+        using var activity = _activitySource.StartActivity("test");
+
+        GenAiActivityHelper.SetTopK(activity, 40.0);
+
+        activity.ShouldNotBeNull();
+        activity.GetTagItem(GenAiAttributes.RequestTopK).ShouldBe(40);
+    }
+#pragma warning restore CS0618
+
+    [Fact]
     public void CreateRetrievalActivity_SetsRetrieverTypeAndAttributes()
     {
         using var activity = GenAiActivityHelper.CreateRetrievalActivity(_activitySource, "search", "what is otel",

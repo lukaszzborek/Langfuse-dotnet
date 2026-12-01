@@ -130,6 +130,11 @@ public static class GenAiAttributes
     public const string UsageOutputTokens = "gen_ai.usage.output_tokens";
 
     /// <summary>
+    ///     Total token count. Not part of the GenAI semantic conventions; Langfuse reads it as the usage total.
+    /// </summary>
+    public const string UsageTotalTokens = "gen_ai.usage.total_tokens";
+
+    /// <summary>
     ///     The number of input tokens that were cached and used for the request.
     /// </summary>
     public const string UsageCacheReadInputTokens = "gen_ai.usage.cache_read.input_tokens";

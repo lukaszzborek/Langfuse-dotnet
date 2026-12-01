@@ -401,7 +401,7 @@ new GenAiResponse
     CacheReadInputTokens = 20,
     CacheWriteInputTokens = 10,
     ReasoningOutputTokens = 40,
-    TextInputTokens = 45, ImageInputTokens = 5,   // also Audio*, *CacheReadInputTokens per modality
+    TextInputTokens = 45, ImageInputTokens = 5,   // also Text/Audio/Image Input/Output/CacheReadInput tokens
     Status = "completed",
     TimeToFirstChunk = TimeSpan.FromMilliseconds(350),
     TotalCost = 0.0021m

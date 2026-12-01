@@ -724,19 +724,15 @@ public static class GenAiActivityHelper
                 JsonSerializer.Serialize(response.FinishReasons, JsonOptions));
         }
 
-        if (response.InputTokens.HasValue)
-        {
-            activity.SetTag(GenAiAttributes.UsageInputTokens, response.InputTokens.Value);
-        }
+        SetTagIfValue(activity, GenAiAttributes.UsageInputTokens, response.InputTokens);
+        SetTagIfValue(activity, GenAiAttributes.UsageOutputTokens, response.OutputTokens);
+        SetTagIfValue(activity, GenAiAttributes.UsageCacheReadInputTokens, response.CacheReadInputTokens);
 
-        if (response.OutputTokens.HasValue)
+        if (response.InputTokens.HasValue || response.OutputTokens.HasValue)
         {
-            activity.SetTag(GenAiAttributes.UsageOutputTokens, response.OutputTokens.Value);
-        }
-
-        if (response.CacheReadInputTokens.HasValue)
-        {
-            activity.SetTag(GenAiAttributes.UsageCacheReadInputTokens, response.CacheReadInputTokens.Value);
+            // Without an explicit total Langfuse sums every gen_ai.usage.* key and double-counts the modality breakdown.
+            activity.SetTag(GenAiAttributes.UsageTotalTokens,
+                (response.InputTokens ?? 0) + (response.OutputTokens ?? 0));
         }
 
         SetTagIfValue(activity, GenAiAttributes.UsageCacheWriteInputTokens, response.CacheWriteInputTokens);
@@ -1126,6 +1122,15 @@ public static class GenAiActivityHelper
     public static void SetTopK(Activity? activity, int topK)
     {
         activity?.SetTag(GenAiAttributes.RequestTopK, topK);
+    }
+
+    /// <summary>
+    ///     Sets the top_k parameter on an activity.
+    /// </summary>
+    [Obsolete("gen_ai.request.top_k is an int in the GenAI semantic conventions. Use the int overload.")]
+    public static void SetTopK(Activity? activity, double topK)
+    {
+        SetTopK(activity, (int)topK);
     }
 
     /// <summary>
