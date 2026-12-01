@@ -224,11 +224,12 @@ SetReasoningOutputTokens(int)
 SetTotalCost(decimal)           // gen_ai.usage.cost, Langfuse "total" cost
 SetStream(bool)
 SetReasoningLevel(string)       // "low", "medium", "high"
+SetServiceTier(string)          // requested tier: "auto", "flex", "priority"
 SetPreviousResponseId(string)
 SetResponseStatus(string)       // "queued", "in_progress", "completed", "failed", "cancelled"
 SetTimeToFirstChunk(TimeSpan)
 SetConversationCompacted(bool)
-SetPromptVariables(IEnumerable<KeyValuePair<string, string>>)
+SetPromptVariables(IEnumerable<KeyValuePair<string, string>>)  // gen_ai.prompt.variables as a JSON object
 SetInputMessagesRef(string)     // URI of externally stored content
 SetOutputMessagesRef(string)
 SetSystemInstructionsRef(string)
@@ -403,6 +404,7 @@ new GenAiResponse
     ReasoningOutputTokens = 40,
     TextInputTokens = 45, ImageInputTokens = 5,   // also Text/Audio/Image Input/Output/CacheReadInput tokens
     Status = "completed",
+    ServiceTier = "default",                      // tier the provider used
     TimeToFirstChunk = TimeSpan.FromMilliseconds(350),
     TotalCost = 0.0021m
 }

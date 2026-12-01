@@ -71,6 +71,11 @@ public class GenAiChatCompletionConfig
     public string? ReasoningLevel { get; init; }
 
     /// <summary>
+    ///     The requested service tier, as passed to the provider (e.g., "auto", "flex", "priority").
+    /// </summary>
+    public string? ServiceTier { get; init; }
+
+    /// <summary>
     ///     The identifier of a previous response used to provide context for this request.
     /// </summary>
     public string? PreviousResponseId { get; init; }

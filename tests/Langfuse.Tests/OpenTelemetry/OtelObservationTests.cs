@@ -760,6 +760,7 @@ public class OtelObservationTests : IDisposable
 
         generation.SetStream(true);
         generation.SetReasoningLevel("medium");
+        generation.SetServiceTier("flex");
         generation.SetPreviousResponseId("resp_0");
         generation.SetResponseStatus("in_progress");
         generation.SetTimeToFirstChunk(TimeSpan.FromSeconds(1.5));
@@ -777,6 +778,7 @@ public class OtelObservationTests : IDisposable
         activity.ShouldNotBeNull();
         activity.GetTagItem(GenAiAttributes.RequestStream).ShouldBe(true);
         activity.GetTagItem(GenAiAttributes.RequestReasoningLevel).ShouldBe("medium");
+        activity.GetTagItem(GenAiAttributes.RequestServiceTier).ShouldBe("flex");
         activity.GetTagItem(GenAiAttributes.RequestPreviousResponseId).ShouldBe("resp_0");
         activity.GetTagItem(GenAiAttributes.ResponseStatus).ShouldBe("in_progress");
         activity.GetTagItem(GenAiAttributes.ResponseTimeToFirstChunk).ShouldBe(1.5);
@@ -784,7 +786,7 @@ public class OtelObservationTests : IDisposable
         activity.GetTagItem(GenAiAttributes.UsageReasoningOutputTokens).ShouldBe(42);
         activity.GetTagItem(GenAiAttributes.UsageCacheWriteInputTokens).ShouldBe(8);
         activity.GetTagItem(GenAiAttributes.UsageCost).ShouldBe(1.25);
-        activity.GetTagItem("gen_ai.prompt.variable.name").ShouldBe("Ada");
+        activity.GetTagItem(GenAiAttributes.PromptVariables).ShouldBe("{\"name\":\"Ada\"}");
         activity.GetTagItem(GenAiAttributes.InputMessagesRef).ShouldBe("s3://bucket/in.json");
         activity.GetTagItem(GenAiAttributes.OutputMessagesRef).ShouldBe("s3://bucket/out.json");
         activity.GetTagItem(GenAiAttributes.SystemInstructionsRef).ShouldBe("s3://bucket/sys.json");

@@ -82,8 +82,7 @@ public static class GenAiActivityHelper
 
         if (config.StopSequences != null && config.StopSequences.Length > 0)
         {
-            activity.SetTag(GenAiAttributes.RequestStopSequences,
-                JsonSerializer.Serialize(config.StopSequences, JsonOptions));
+            activity.SetTag(GenAiAttributes.RequestStopSequences, config.StopSequences);
         }
 
         if (config.Stream.HasValue)
@@ -94,6 +93,11 @@ public static class GenAiActivityHelper
         if (!string.IsNullOrEmpty(config.ReasoningLevel))
         {
             activity.SetTag(GenAiAttributes.RequestReasoningLevel, config.ReasoningLevel);
+        }
+
+        if (!string.IsNullOrEmpty(config.ServiceTier))
+        {
+            activity.SetTag(GenAiAttributes.RequestServiceTier, config.ServiceTier);
         }
 
         if (!string.IsNullOrEmpty(config.PreviousResponseId))
@@ -232,8 +236,7 @@ public static class GenAiActivityHelper
 
         if (config.EncodingFormats != null && config.EncodingFormats.Length > 0)
         {
-            activity.SetTag(GenAiAttributes.RequestEncodingFormats,
-                JsonSerializer.Serialize(config.EncodingFormats, JsonOptions));
+            activity.SetTag(GenAiAttributes.RequestEncodingFormats, config.EncodingFormats);
         }
 
         if (!string.IsNullOrEmpty(config.ServerAddress))
@@ -331,14 +334,14 @@ public static class GenAiActivityHelper
     }
 
     /// <summary>
-    ///     Creates and configures an activity for a Gen AI agent operation.
+    ///     Creates and configures an activity for creating a Gen AI agent (<c>create_agent</c>).
     /// </summary>
     public static Activity? CreateAgentActivity(
         ActivitySource activitySource,
         string operationName,
         GenAiAgentConfig config)
     {
-        var activity = activitySource.StartActivity(operationName);
+        var activity = activitySource.StartActivity(operationName, ActivityKind.Client);
 
         if (activity == null)
         {
@@ -435,7 +438,7 @@ public static class GenAiActivityHelper
         string memoryOperation,
         string? memoryStoreId = null)
     {
-        var activity = activitySource.StartActivity(operationName);
+        var activity = activitySource.StartActivity(operationName, ActivityKind.Client);
 
         if (activity == null)
         {
@@ -591,7 +594,7 @@ public static class GenAiActivityHelper
     }
 
     /// <summary>
-    ///     Sets prompt template variables on an activity as <c>gen_ai.prompt.variable.&lt;name&gt;</c>.
+    ///     Sets prompt template variables on an activity as a JSON object in <c>gen_ai.prompt.variables</c>.
     /// </summary>
     public static void SetPromptVariables(Activity? activity, IEnumerable<KeyValuePair<string, string>> variables)
     {
@@ -600,9 +603,15 @@ public static class GenAiActivityHelper
             return;
         }
 
+        var map = new Dictionary<string, string>();
         foreach (KeyValuePair<string, string> kvp in variables)
         {
-            activity.SetTag($"{GenAiAttributes.PromptVariablePrefix}{kvp.Key}", kvp.Value);
+            map[kvp.Key] = kvp.Value;
+        }
+
+        if (map.Count > 0)
+        {
+            activity.SetTag(GenAiAttributes.PromptVariables, JsonSerializer.Serialize(map, JsonOptions));
         }
     }
 
@@ -720,8 +729,7 @@ public static class GenAiActivityHelper
 
         if (response.FinishReasons != null && response.FinishReasons.Length > 0)
         {
-            activity.SetTag(GenAiAttributes.ResponseFinishReasons,
-                JsonSerializer.Serialize(response.FinishReasons, JsonOptions));
+            activity.SetTag(GenAiAttributes.ResponseFinishReasons, response.FinishReasons);
         }
 
         SetTagIfValue(activity, GenAiAttributes.UsageInputTokens, response.InputTokens);
@@ -750,6 +758,11 @@ public static class GenAiActivityHelper
         if (!string.IsNullOrEmpty(response.Status))
         {
             activity.SetTag(GenAiAttributes.ResponseStatus, response.Status);
+        }
+
+        if (!string.IsNullOrEmpty(response.ServiceTier))
+        {
+            activity.SetTag(GenAiAttributes.ResponseServiceTier, response.ServiceTier);
         }
 
         if (response.TimeToFirstChunk.HasValue)
@@ -1183,8 +1196,7 @@ public static class GenAiActivityHelper
             return;
         }
 
-        activity.SetTag(GenAiAttributes.RequestStopSequences,
-            JsonSerializer.Serialize(stopSequences, JsonOptions));
+        activity.SetTag(GenAiAttributes.RequestStopSequences, stopSequences);
     }
 
     /// <summary>

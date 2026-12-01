@@ -106,6 +106,11 @@ public class GenAiResponse
     public string? Status { get; init; }
 
     /// <summary>
+    ///     The service tier the provider used for the response.
+    /// </summary>
+    public string? ServiceTier { get; init; }
+
+    /// <summary>
     ///     Time from the start of the operation to the first chunk of a streamed response.
     /// </summary>
     public TimeSpan? TimeToFirstChunk { get; init; }

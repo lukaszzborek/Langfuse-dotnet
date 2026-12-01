@@ -39,7 +39,7 @@ public static class GenAiOperationNames
     /// <summary>Tool execution.</summary>
     public const string ExecuteTool = "execute_tool";
 
-    /// <summary>Workflow invocation. The spec merged it into <see cref="InvokeAgent" />; kept for older backends.</summary>
+    /// <summary>Workflow invocation. Recorded on an in-process <see cref="InvokeAgent" /> span.</summary>
     public const string InvokeWorkflow = "invoke_workflow";
 
     /// <summary>Agent runner invocation.</summary>

@@ -495,14 +495,17 @@ public class OtelLangfuseTrace : IOtelLangfuseTrace
             return new OtelAgent(null);
         }
 
-        var config = new GenAiAgentConfig
+        // The agent runs in this process, so the spec records it as an internal invoke_agent span.
+        var activity = _activitySource.StartActivity(name);
+        activity?.SetTag(LangfuseAttributes.ObservationType, LangfuseAttributes.ObservationTypeAgent);
+        activity?.SetTag(GenAiAttributes.OperationName, GenAiOperationNames.InvokeAgent);
+        activity?.SetTag(GenAiAttributes.AgentId, agentId);
+        activity?.SetTag(GenAiAttributes.AgentName, name);
+        if (!string.IsNullOrEmpty(description))
         {
-            Id = agentId,
-            Name = name,
-            Description = description
-        };
+            activity?.SetTag(GenAiAttributes.AgentDescription, description);
+        }
 
-        var activity = GenAiActivityHelper.CreateAgentActivity(_activitySource, name, config);
         var agent = new OtelAgent(activity);
 
         if (input != null)

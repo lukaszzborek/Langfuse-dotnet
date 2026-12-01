@@ -270,6 +270,14 @@ public class OtelGeneration : OtelObservation
     }
 
     /// <summary>
+    ///     Sets the requested service tier, as passed to the provider (e.g., "auto", "flex", "priority").
+    /// </summary>
+    public void SetServiceTier(string serviceTier)
+    {
+        Activity?.SetTag(GenAiAttributes.RequestServiceTier, serviceTier);
+    }
+
+    /// <summary>
     ///     Sets the identifier of a previous response used to provide context for this request.
     /// </summary>
     public void SetPreviousResponseId(string previousResponseId)

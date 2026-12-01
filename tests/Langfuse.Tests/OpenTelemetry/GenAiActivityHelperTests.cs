@@ -250,20 +250,33 @@ public class GenAiActivityHelperTests : IDisposable
         using var activity = GenAiActivityHelper.CreateMemoryActivity(_activitySource, "memory", operation, "store-1");
 
         activity.ShouldNotBeNull();
+        activity.Kind.ShouldBe(ActivityKind.Client);
         activity.GetTagItem(LangfuseAttributes.ObservationType).ShouldBe(expectedType);
         activity.GetTagItem(GenAiAttributes.OperationName).ShouldBe(operation);
         activity.GetTagItem(GenAiAttributes.MemoryStoreId).ShouldBe("store-1");
     }
 
     [Fact]
-    public void SetPromptVariables_SetsPrefixedTags()
+    public void SetPromptVariables_SetsJsonMap()
     {
         using var activity = _activitySource.StartActivity("test");
 
-        GenAiActivityHelper.SetPromptVariables(activity, new Dictionary<string, string> { ["city"] = "Paris" });
+        GenAiActivityHelper.SetPromptVariables(activity,
+            new Dictionary<string, string> { ["city"] = "Paris", ["user_name"] = "Ada" });
 
         activity.ShouldNotBeNull();
-        activity.GetTagItem("gen_ai.prompt.variable.city").ShouldBe("Paris");
+        activity.GetTagItem(GenAiAttributes.PromptVariables).ShouldBe("{\"city\":\"Paris\",\"user_name\":\"Ada\"}");
+    }
+
+    [Fact]
+    public void SetPromptVariables_Empty_SetsNoTag()
+    {
+        using var activity = _activitySource.StartActivity("test");
+
+        GenAiActivityHelper.SetPromptVariables(activity, new Dictionary<string, string>());
+
+        activity.ShouldNotBeNull();
+        activity.GetTagItem(GenAiAttributes.PromptVariables).ShouldBeNull();
     }
 
     [Fact]
@@ -372,10 +385,18 @@ public class GenAiActivityHelperTests : IDisposable
         using var activity = GenAiActivityHelper.CreateChatCompletionActivity(_activitySource, "test-chat", config);
 
         activity.ShouldNotBeNull();
-        var stopSequencesJson = activity.GetTagItem(GenAiAttributes.RequestStopSequences) as string;
-        stopSequencesJson.ShouldNotBeNull();
-        stopSequencesJson.ShouldContain("stop1");
-        stopSequencesJson.ShouldContain("stop2");
+        activity.GetTagItem(GenAiAttributes.RequestStopSequences).ShouldBe(new[] { "stop1", "stop2" });
+    }
+
+    [Fact]
+    public void CreateChatCompletionActivity_SetsServiceTier()
+    {
+        var config = new GenAiChatCompletionConfig { Model = "gpt-4", Provider = "openai", ServiceTier = "flex" };
+
+        using var activity = GenAiActivityHelper.CreateChatCompletionActivity(_activitySource, "test-chat", config);
+
+        activity.ShouldNotBeNull();
+        activity.GetTagItem(GenAiAttributes.RequestServiceTier).ShouldBe("flex");
     }
 
     [Fact]
@@ -570,10 +591,7 @@ public class GenAiActivityHelperTests : IDisposable
         activity.GetTagItem(GenAiAttributes.ServerAddress).ShouldBe("api.openai.com");
         activity.GetTagItem(GenAiAttributes.ServerPort).ShouldBe(443);
 
-        var encodingFormatsJson = activity.GetTagItem(GenAiAttributes.RequestEncodingFormats) as string;
-        encodingFormatsJson.ShouldNotBeNull();
-        encodingFormatsJson.ShouldContain("float");
-        encodingFormatsJson.ShouldContain("base64");
+        activity.GetTagItem(GenAiAttributes.RequestEncodingFormats).ShouldBe(new[] { "float", "base64" });
     }
 
 
@@ -620,6 +638,7 @@ public class GenAiActivityHelperTests : IDisposable
         using var activity = GenAiActivityHelper.CreateAgentActivity(_activitySource, "test-agent", config);
 
         activity.ShouldNotBeNull();
+        activity.Kind.ShouldBe(ActivityKind.Client);
         activity.GetTagItem(GenAiAttributes.OperationName).ShouldBe("create_agent");
         activity.GetTagItem(GenAiAttributes.AgentId).ShouldBe("agent-123");
         activity.GetTagItem(GenAiAttributes.AgentName).ShouldBe("TestAgent");
@@ -899,10 +918,19 @@ public class GenAiActivityHelperTests : IDisposable
 
         GenAiActivityHelper.RecordResponse(activity, response);
 
-        var finishReasonsJson = activity?.GetTagItem(GenAiAttributes.ResponseFinishReasons) as string;
-        finishReasonsJson.ShouldNotBeNull();
-        finishReasonsJson.ShouldContain("stop");
-        finishReasonsJson.ShouldContain("length");
+        activity.ShouldNotBeNull();
+        activity.GetTagItem(GenAiAttributes.ResponseFinishReasons).ShouldBe(new[] { "stop", "length" });
+    }
+
+    [Fact]
+    public void RecordResponse_SetsServiceTier()
+    {
+        using var activity = _activitySource.StartActivity("test");
+
+        GenAiActivityHelper.RecordResponse(activity, new GenAiResponse { ServiceTier = "priority" });
+
+        activity.ShouldNotBeNull();
+        activity.GetTagItem(GenAiAttributes.ResponseServiceTier).ShouldBe("priority");
     }
 
     [Fact]

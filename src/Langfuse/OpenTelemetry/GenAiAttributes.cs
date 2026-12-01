@@ -86,6 +86,11 @@ public static class GenAiAttributes
     public const string RequestReasoningLevel = "gen_ai.request.reasoning.level";
 
     /// <summary>
+    ///     The service tier requested for the operation (e.g., "auto", "flex", "priority").
+    /// </summary>
+    public const string RequestServiceTier = "gen_ai.request.service_tier";
+
+    /// <summary>
     ///     The identifier of a previous response used to provide context for this request.
     /// </summary>
     public const string RequestPreviousResponseId = "gen_ai.request.previous_response.id";
@@ -111,6 +116,11 @@ public static class GenAiAttributes
     ///     The lifecycle status of the response (e.g., "queued", "in_progress", "completed", "failed", "cancelled").
     /// </summary>
     public const string ResponseStatus = "gen_ai.response.status";
+
+    /// <summary>
+    ///     The service tier the provider used for the response.
+    /// </summary>
+    public const string ResponseServiceTier = "gen_ai.response.service_tier";
 
     /// <summary>
     ///     Seconds from the start of the operation to the first chunk of a streamed response.
@@ -410,9 +420,9 @@ public static class GenAiAttributes
     public const string PromptVersion = "gen_ai.prompt.version";
 
     /// <summary>
-    ///     Prefix for prompt template variables; the full key is the prefix plus the variable name.
+    ///     The variables passed to the prompt template, as a map of variable names to values.
     /// </summary>
-    public const string PromptVariablePrefix = "gen_ai.prompt.variable.";
+    public const string PromptVariables = "gen_ai.prompt.variables";
 
     // Retrieval attributes
 
