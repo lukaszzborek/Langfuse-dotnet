@@ -158,7 +158,7 @@ public class PromptTests
         prodPrompt.Labels.ShouldContain("production");
     }
 
-    [Fact(Skip = "GET /api/public/v3/prompts is on Langfuse main but not in release v4.90.0. Enable after the next release.")]
+    [Fact]
     public async Task GetPromptListV3Async_ReturnsPaginatedList()
     {
         var client = CreateClient();
