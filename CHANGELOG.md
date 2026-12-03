@@ -7,6 +7,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-03
+
+Tracing now follows the OpenTelemetry GenAI semantic conventions from [semantic-conventions-genai](https://github.com/open-telemetry/semantic-conventions-genai) v0.1.0, and the API client follows the Langfuse v4.92.0 OpenAPI spec. Some tag values change type or name; see **Changed**.
+
+### Added
+
+- Tracing: new Langfuse observation types. `CreateRetriever` returns `OtelRetriever` (query, `gen_ai.retrieval.top_k`, data source and documents). `CreateMemoryOperation` returns `OtelMemory` (`gen_ai.memory.*`); a `search_memory` operation is sent as a retriever and other operations as spans. `CreateEvaluator` returns `OtelEvaluator`. `CreateChain` and `CreateGuardrail` return an `OtelSpan` with the matching observation type.
+- Tracing: usage for reasoning output tokens, text/audio/image input and output tokens, and per-modality cache reads. Langfuse stores them as usage details. Cache, reasoning and per-modality counts are skipped when zero.
+- Tracing: `gen_ai.usage.total_tokens` (input plus output tokens), so Langfuse does not count the per-modality breakdown twice. This key is a Langfuse extension.
+- Tracing: `gen_ai.usage.cost` from `TotalCost` or `SetTotalCost`.
+- Tracing: request attributes `stream` (`OtelGeneration.SetStream()`, sent only for streaming requests), `reasoning.level`, `service_tier` and `previous_response.id`; response attributes `status`, `service_tier` (`OtelGeneration.SetResponseServiceTier`) and `time_to_first_chunk`.
+- Tracing: prompt references also set `gen_ai.prompt.name` and `gen_ai.prompt.version`. `SetPromptVariables` sets `gen_ai.prompt.variables` as a JSON object; Langfuse uses it as the observation input when no input is set.
+- Tracing: `OtelGeneration.SetConversationCompacted()` (`gen_ai.conversation.compacted`), the `*_ref` URIs for externally stored content, and `SetTransfer` (agent handoff) and `SetSkill` on tool calls.
+- Tracing: `GenAiOperationNames` holds every `gen_ai.operation.name` value.
+- Decision-model evaluators: `DecisionModelEvaluator`, `DecisionModelEvaluatorVersion`, `CreateDecisionModelEvaluatorRequest`, `UpdateDecisionModelEvaluatorRequest` and the polymorphic `DecisionModelQuestion` (`DecisionModelChoiceQuestion`, `DecisionModelScoreQuestion`, `DecisionModelBooleanQuestion`).
+- Organization models (organization-scoped API key): `GetOrganizationModelListAsync`, `GetOrganizationModelAsync`, `UpsertOrganizationModelAsync` and `DeleteOrganizationModelAsync`.
+- `Model.Scope` (`Project`, `Organization` or `Langfuse`).
+- `GetPromptListV3Async` (`GET /api/public/v3/prompts`, Langfuse v4.91.0+): cursor pagination, returns the latest and production version of each prompt.
+- `UpdatePromptVersionRequest.RemoveLabels`.
+- `DashboardWidgetView.BillableUnits` and `ScoresBoolean`.
+- SCIM (Langfuse v4.92.0+, organization-scoped API key): `ReplaceUserAsync`, `PatchUserAsync`, `GetGroupsAsync`, `CreateGroupAsync`, `GetGroupAsync`, `ReplaceGroupAsync`, `PatchGroupAsync` and `DeleteGroupAsync`, with models `ScimGroup`, `ScimGroupMember`, `ScimGroupMeta`, `PaginatedScimGroups`, `ScimGroupRequest`, `ScimGroupMemberReference`, `ScimPatchRequest`, `ScimPatchOperation`, `ReplaceScimUserRequest` and `ScimUserSummary`.
+
+### Changed
+
+- **Breaking:** `gen_ai.response.finish_reasons`, `gen_ai.request.stop_sequences` and `gen_ai.request.encoding_formats` are `string[]` tags instead of JSON strings. Code that reads these tags from an `Activity` must expect an array. Langfuse shows both forms the same way.
+- **Breaking:** agents from `trace.CreateAgent` report `gen_ai.operation.name` = `invoke_agent` on an internal span instead of `create_agent`. `GenAiActivityHelper.CreateAgentActivity` still records `create_agent`, now on a client span. Memory operations are client spans.
+- **Breaking:** `IOtelLangfuseTrace` has five new methods. A custom implementation must add them.
+- **Breaking:** `GenAiChatCompletionConfig.TopK` is an `int`. `GenAiActivityHelper.SetTopK` has an `int` overload; the `double` overload is `[Obsolete]` and forwards to it.
+- `gen_ai.usage.cache_creation.input_tokens` is renamed to `gen_ai.usage.cache_write.input_tokens`. The old constant, property and setters are `[Obsolete]` and forward to the new name.
+- `gen_ai.token.type` is `[Obsolete]`; the spec removed it.
+- `Model.IsLangfuseManaged` is `[Obsolete]`. Use `Scope`.
+- `GetPromptListAsync` is `[Obsolete]`, because Langfuse deprecates `GET /api/public/v2/prompts`. Use `GetPromptListV3Async`.
+- `UpdatePromptVersionRequest.NewLabels` is nullable, so a request can remove labels without adding any.
+- The `MainAgent*` attribute constants are documented as resource attributes. Use `gen_ai.agent.*` for in-process agents.
+
+### Fixed
+
+- Listing or reading evaluators no longer throws `Unknown evaluator type 'decision_model'`.
+- Reading a dashboard widget with the `billable_units` or `scores_boolean` view no longer throws.
+- The SCIM section of `docs/api-client.md` lists the real method names.
+
 ## [0.16.0] - 2026-11-09
 
 Langfuse v4.77.0 no longer infers token usage from observation content. Send usage on every generation (`gen_ai.usage.*` attributes or `SetUsageDetails`); otherwise Langfuse shows no tokens and no cost for it.
@@ -223,7 +264,8 @@ Langfuse removed the v3 ingestion and read endpoints from its OpenAPI spec. Lang
 
 Initial release.
 
-[Unreleased]: https://github.com/lukaszzborek/Langfuse-dotnet/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/lukaszzborek/Langfuse-dotnet/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/lukaszzborek/Langfuse-dotnet/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/lukaszzborek/Langfuse-dotnet/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/lukaszzborek/Langfuse-dotnet/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/lukaszzborek/Langfuse-dotnet/compare/v0.13.0...v0.14.0
