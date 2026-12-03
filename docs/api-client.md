@@ -215,11 +215,21 @@ DeleteProjectAsync(id) → ProjectDeletionResponse
 ## SCIM (User Provisioning)
 
 ```
-GetScimServiceProviderConfigAsync() → ScimServiceProviderConfig
-GetScimSchemasAsync() → ScimSchemasResponse
-GetScimResourceTypesAsync() → ScimResourceTypesResponse
-GetScimUsersAsync() → PaginatedScimUsers
-CreateScimUserAsync(CreateScimUserRequest) → ScimUser
+GetServiceProviderConfigAsync() → ScimServiceProviderConfig
+GetSchemasAsync() → List<ScimSchema>
+GetResourceTypesAsync() → List<ScimResourceType>
+GetUsersAsync(filter?, startIndex?, count?) → PaginatedScimUsers
+CreateUserAsync(CreateScimUserRequest) → ScimUser
+GetUserAsync(userId) → ScimUser
+ReplaceUserAsync(userId, ReplaceScimUserRequest) → ScimUserSummary
+PatchUserAsync(userId, ScimPatchRequest) → ScimUser
+DeleteUserAsync(userId)
+GetGroupsAsync(filter?, startIndex?, count?, excludedAttributes?) → PaginatedScimGroups
+CreateGroupAsync(ScimGroupRequest) → ScimGroup
+GetGroupAsync(groupId, excludedAttributes?) → ScimGroup
+ReplaceGroupAsync(groupId, ScimGroupRequest, excludedAttributes?) → ScimGroup
+PatchGroupAsync(groupId, ScimPatchRequest, excludedAttributes?) → ScimGroup
+DeleteGroupAsync(groupId)
 ```
 
 ## Health

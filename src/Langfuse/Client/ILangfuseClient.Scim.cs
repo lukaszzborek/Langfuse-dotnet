@@ -74,4 +74,105 @@ public partial interface ILangfuseClient
     /// <exception cref="LangfuseApiException">Thrown when the user is not found or deletion fails</exception>
     /// <remarks>Enterprise feature: Allows identity providers to deprovision users automatically</remarks>
     Task DeleteUserAsync(string userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Replaces a user's organization membership via SCIM. <c>active: true</c> adds the user to the organization,
+    ///     <c>active: false</c> removes them. When roles are omitted, an existing membership keeps its role and a new
+    ///     one gets the <c>NONE</c> role.
+    /// </summary>
+    /// <param name="userId">The unique identifier of the user</param>
+    /// <param name="request">Membership state and optional role</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The user without name and email addresses</returns>
+    /// <exception cref="LangfuseApiException">Thrown when the user is not found or an API error occurs</exception>
+    /// <remarks>Enterprise feature: requires an organization-scoped API key</remarks>
+    Task<ScimUserSummary> ReplaceUserAsync(string userId, ReplaceScimUserRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Updates a user's organization membership with a SCIM PatchOp. Only <c>replace</c> operations that set
+    ///     <c>active</c> are supported.
+    /// </summary>
+    /// <param name="userId">The unique identifier of the user</param>
+    /// <param name="request">SCIM PatchOp request</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The updated SCIM user</returns>
+    /// <exception cref="LangfuseApiException">Thrown when the user is not found or an API error occurs</exception>
+    /// <remarks>Enterprise feature: requires an organization-scoped API key</remarks>
+    Task<ScimUser> PatchUserAsync(string userId, ScimPatchRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Retrieves a paginated list of groups in the organization via SCIM protocol
+    /// </summary>
+    /// <param name="filter">Optional filter. Supported are <c>displayName eq "value"</c> and <c>externalId eq "value"</c></param>
+    /// <param name="startIndex">Optional pagination start index (1-based)</param>
+    /// <param name="count">Optional number of groups to return (default and maximum 100)</param>
+    /// <param name="excludedAttributes">Optional comma-separated attributes to omit. Pass <c>members</c> to omit group members</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>Paginated list of SCIM groups</returns>
+    /// <exception cref="LangfuseApiException">Thrown when an API error occurs</exception>
+    /// <remarks>Enterprise feature: requires an organization-scoped API key</remarks>
+    Task<PaginatedScimGroups> GetGroupsAsync(string? filter = null, int? startIndex = null, int? count = null,
+        string? excludedAttributes = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Creates a group in the organization via SCIM protocol
+    /// </summary>
+    /// <param name="request">Group display name, external ID and members</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The created SCIM group</returns>
+    /// <exception cref="LangfuseApiException">Thrown when group creation fails</exception>
+    /// <remarks>Enterprise feature: requires an organization-scoped API key</remarks>
+    Task<ScimGroup> CreateGroupAsync(ScimGroupRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Retrieves a specific group by ID via SCIM protocol
+    /// </summary>
+    /// <param name="groupId">The unique identifier of the group</param>
+    /// <param name="excludedAttributes">Optional comma-separated attributes to omit. Pass <c>members</c> to omit group members</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The SCIM group</returns>
+    /// <exception cref="LangfuseApiException">Thrown when the group is not found or an API error occurs</exception>
+    /// <remarks>Enterprise feature: requires an organization-scoped API key</remarks>
+    Task<ScimGroup> GetGroupAsync(string groupId, string? excludedAttributes = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Replaces a group's display name, external ID and members via SCIM protocol. Members not listed are
+    ///     removed from the group.
+    /// </summary>
+    /// <param name="groupId">The unique identifier of the group</param>
+    /// <param name="request">New group display name, external ID and members</param>
+    /// <param name="excludedAttributes">Optional comma-separated attributes to omit. Pass <c>members</c> to omit group members</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The updated SCIM group</returns>
+    /// <exception cref="LangfuseApiException">Thrown when the group is not found or an API error occurs</exception>
+    /// <remarks>Enterprise feature: requires an organization-scoped API key</remarks>
+    Task<ScimGroup> ReplaceGroupAsync(string groupId, ScimGroupRequest request, string? excludedAttributes = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Updates a group with a SCIM PatchOp. Supports <c>add</c>, <c>remove</c> and <c>replace</c> on
+    ///     <c>members</c>, <c>displayName</c> and <c>externalId</c>.
+    /// </summary>
+    /// <param name="groupId">The unique identifier of the group</param>
+    /// <param name="request">SCIM PatchOp request</param>
+    /// <param name="excludedAttributes">Optional comma-separated attributes to omit. Pass <c>members</c> to omit group members</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The updated SCIM group</returns>
+    /// <exception cref="LangfuseApiException">Thrown when the group is not found or an API error occurs</exception>
+    /// <remarks>Enterprise feature: requires an organization-scoped API key</remarks>
+    Task<ScimGroup> PatchGroupAsync(string groupId, ScimPatchRequest request, string? excludedAttributes = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Deletes a group from the organization via SCIM protocol
+    /// </summary>
+    /// <param name="groupId">The unique identifier of the group to delete</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>Task representing the async operation</returns>
+    /// <exception cref="LangfuseApiException">Thrown when the group is not found or deletion fails</exception>
+    /// <remarks>Enterprise feature: requires an organization-scoped API key</remarks>
+    Task DeleteGroupAsync(string groupId, CancellationToken cancellationToken = default);
 }

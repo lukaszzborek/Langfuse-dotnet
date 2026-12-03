@@ -511,6 +511,45 @@ ApiKeyResponse
 
 ---
 
+## SCIM Group Types
+
+All SCIM group and membership endpoints need an organization-scoped API key.
+
+```
+ScimGroup
+  Id: string
+  DisplayName: string
+  ExternalId: string?        // ID in the identity provider
+  Members: List<ScimGroupMember>?   // null when excludedAttributes=members
+  Meta: ScimGroupMeta        // ResourceType, Created, LastModified, Location
+
+ScimGroupMember
+  Value: string              // SCIM user ID
+  Display: string?           // User's email
+  Ref: string                // "$ref" in JSON
+  Type: string
+
+ScimGroupRequest
+  DisplayName: string        // required
+  ExternalId: string?
+  Members: List<ScimGroupMemberReference>?   // { Value: userId }
+
+ScimPatchRequest
+  Schemas: List<string>      // defaults to PatchOp schema
+  Operations: List<ScimPatchOperation>   // { Op: add|remove|replace, Path?, Value? }
+
+ReplaceScimUserRequest
+  Active: bool?              // true adds to the organization, false removes
+  Roles: List<string>?       // first entry used: OWNER, ADMIN, MEMBER, VIEWER, NONE, AI_GATEWAY
+
+ScimUserSummary              // PUT user response, without name and emails
+  Id: string
+  UserName: string
+  Meta: ScimMeta
+```
+
+---
+
 ## LLM Connection Types
 
 ```

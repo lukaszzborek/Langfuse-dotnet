@@ -116,4 +116,107 @@ internal partial class LangfuseClient
         await DeleteAsync($"/api/public/scim/Users/{Uri.EscapeDataString(userId)}", "Delete SCIM User",
             cancellationToken);
     }
+
+    public async Task<ScimUserSummary> ReplaceUserAsync(string userId, ReplaceScimUserRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return await PutAsync<ScimUserSummary>($"/api/public/scim/Users/{EscapeId(userId, nameof(userId))}",
+            request, "Replace SCIM User", cancellationToken);
+    }
+
+    public async Task<ScimUser> PatchUserAsync(string userId, ScimPatchRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return await PatchAsync<ScimUser>($"/api/public/scim/Users/{EscapeId(userId, nameof(userId))}",
+            request, "Patch SCIM User", cancellationToken);
+    }
+
+    public async Task<PaginatedScimGroups> GetGroupsAsync(
+        string? filter = null,
+        int? startIndex = null,
+        int? count = null,
+        string? excludedAttributes = null,
+        CancellationToken cancellationToken = default)
+    {
+        var query = new List<string>();
+        if (!string.IsNullOrEmpty(filter))
+        {
+            query.Add($"filter={Uri.EscapeDataString(filter)}");
+        }
+
+        if (startIndex.HasValue)
+        {
+            query.Add($"startIndex={startIndex.Value}");
+        }
+
+        if (count.HasValue)
+        {
+            query.Add($"count={count.Value}");
+        }
+
+        if (!string.IsNullOrEmpty(excludedAttributes))
+        {
+            query.Add($"excludedAttributes={Uri.EscapeDataString(excludedAttributes)}");
+        }
+
+        var queryString = query.Count > 0 ? "?" + string.Join("&", query) : "";
+        return await GetAsync<PaginatedScimGroups>($"/api/public/scim/Groups{queryString}", "Get SCIM Groups",
+            cancellationToken);
+    }
+
+    public async Task<ScimGroup> CreateGroupAsync(ScimGroupRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return await PostAsync<ScimGroup>("/api/public/scim/Groups", request, "Create SCIM Group",
+            cancellationToken);
+    }
+
+    public async Task<ScimGroup> GetGroupAsync(string groupId, string? excludedAttributes = null,
+        CancellationToken cancellationToken = default)
+    {
+        return await GetAsync<ScimGroup>(GroupEndpoint(groupId, excludedAttributes), "Get SCIM Group",
+            cancellationToken);
+    }
+
+    public async Task<ScimGroup> ReplaceGroupAsync(string groupId, ScimGroupRequest request,
+        string? excludedAttributes = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return await PutAsync<ScimGroup>(GroupEndpoint(groupId, excludedAttributes), request,
+            "Replace SCIM Group", cancellationToken);
+    }
+
+    public async Task<ScimGroup> PatchGroupAsync(string groupId, ScimPatchRequest request,
+        string? excludedAttributes = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return await PatchAsync<ScimGroup>(GroupEndpoint(groupId, excludedAttributes), request,
+            "Patch SCIM Group", cancellationToken);
+    }
+
+    public async Task DeleteGroupAsync(string groupId, CancellationToken cancellationToken = default)
+    {
+        await DeleteAsync(GroupEndpoint(groupId, null), "Delete SCIM Group", cancellationToken);
+    }
+
+    private static string GroupEndpoint(string groupId, string? excludedAttributes)
+    {
+        var endpoint = $"/api/public/scim/Groups/{EscapeId(groupId, nameof(groupId))}";
+        return string.IsNullOrEmpty(excludedAttributes)
+            ? endpoint
+            : $"{endpoint}?excludedAttributes={Uri.EscapeDataString(excludedAttributes)}";
+    }
+
+    private static string EscapeId(string id, string paramName)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            throw new ArgumentException("ID cannot be null or empty", paramName);
+        }
+
+        return Uri.EscapeDataString(id);
+    }
 }
