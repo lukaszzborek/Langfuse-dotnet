@@ -20,7 +20,17 @@ public enum DashboardWidgetView
     ScoresNumeric,
 
     /// <summary>
+    ///     Boolean score data.
+    /// </summary>
+    ScoresBoolean,
+
+    /// <summary>
     ///     Categorical score data.
     /// </summary>
-    ScoresCategorical
+    ScoresCategorical,
+
+    /// <summary>
+    ///     Billable units recorded for the project.
+    /// </summary>
+    BillableUnits
 }

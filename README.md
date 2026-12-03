@@ -296,13 +296,13 @@ public class MyService
 | **Traces**                    | Delete traces                                    |
 | **Observations V2**           | Query observations (spans, generations, events)  |
 | **Comments**                  | Add comments to traces and observations          |
-| **Models**                    | Query, create, and upsert LLM models and pricing |
+| **Models**                    | Project and organization LLM models and pricing  |
 | **Media**                     | Upload and manage media assets                   |
 | **Metrics V2**                | Query project metrics                            |
 | **Annotation Queues**         | Manage annotation workflows                      |
 | **Blob Storage Integrations** | Configure external blob storage integrations     |
 | **LLM Connections**           | Manage project and organization LLM connections  |
-| **Evaluators**                | Define LLM-as-a-judge and code evaluators (v2)   |
+| **Evaluators**                | LLM-as-a-judge, code, decision-model evaluators  |
 | **Evaluation Rules**          | Run evaluators on live observations (v2)         |
 | **Project**                   | Manage projects and API keys                     |
 | **Organization**              | Manage organization memberships and permissions  |

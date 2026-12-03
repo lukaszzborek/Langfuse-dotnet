@@ -13,6 +13,14 @@ internal partial class LangfuseClient
         return await GetAsync<PromptMetaListResponse>(endpoint, "List Prompts", cancellationToken);
     }
 
+    public async Task<PromptMetaListV3Response> GetPromptListV3Async(PromptListV3Request? request = null,
+        CancellationToken cancellationToken = default)
+    {
+        var query = QueryStringHelper.BuildQueryString(request);
+        var endpoint = $"/api/public/v3/prompts{query}";
+        return await GetAsync<PromptMetaListV3Response>(endpoint, "List Prompts V3", cancellationToken);
+    }
+
     public async Task<PromptModel> GetPromptAsync(string promptName, int? version = null, string? label = null,
         CancellationToken cancellationToken = default)
     {

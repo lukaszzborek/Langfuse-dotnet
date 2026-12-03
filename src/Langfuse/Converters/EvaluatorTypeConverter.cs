@@ -8,10 +8,11 @@ namespace zborek.Langfuse.Converters;
 ///     Deserializes a polymorphic evaluator union (<see cref="Evaluator" />, <see cref="EvaluatorVersion" />)
 ///     based on the "type" discriminator property, regardless of its position in the JSON object.
 /// </summary>
-internal class EvaluatorTypeConverter<TBase, TLlmAsJudge, TCode> : JsonConverter<TBase>
+internal class EvaluatorTypeConverter<TBase, TLlmAsJudge, TCode, TDecisionModel> : JsonConverter<TBase>
     where TBase : class
     where TLlmAsJudge : TBase
     where TCode : TBase
+    where TDecisionModel : TBase
 {
     public override TBase? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
@@ -28,6 +29,7 @@ internal class EvaluatorTypeConverter<TBase, TLlmAsJudge, TCode> : JsonConverter
         {
             "llm_as_judge" => root.Deserialize<TLlmAsJudge>(options),
             "code" => root.Deserialize<TCode>(options),
+            "decision_model" => root.Deserialize<TDecisionModel>(options),
             _ => throw new JsonException($"Unknown evaluator type '{type}'")
         };
     }

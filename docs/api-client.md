@@ -8,8 +8,10 @@
 ## Prompts
 
 ```
-GetPromptListAsync(PromptListRequest?) → PromptMetaListResponse
+GetPromptListV3Async(PromptListV3Request?) → PromptMetaListV3Response   // cursor pagination
+GetPromptListAsync(PromptListRequest?) → PromptMetaListResponse         // obsolete: v2 endpoint is deprecated
 GetPromptAsync(name, version?) → Prompt
+UpdatePromptVersionAsync(name, version, UpdatePromptVersionRequest) → Prompt   // add or remove labels
 CreatePromptAsync(CreatePromptRequest) → Prompt
 UpdatePromptAsync(name, CreatePromptRequest) → Prompt
 DeletePromptAsync(name)
@@ -121,6 +123,15 @@ GetModelAsync(id) → Model
 CreateModelAsync(CreateModelRequest) → Model
 ```
 
+Organization-level models need an organization API key:
+
+```
+GetOrganizationModelListAsync(OrganizationModelListRequest?) → PaginatedOrganizationModels
+GetOrganizationModelAsync(id) → OrganizationModel
+UpsertOrganizationModelAsync(UpsertOrganizationModelRequest) → OrganizationModel   // keyed by ModelName
+DeleteOrganizationModelAsync(id) → DeleteOrganizationModelResponse
+```
+
 ## Metrics
 
 ```
@@ -204,11 +215,21 @@ DeleteProjectAsync(id) → ProjectDeletionResponse
 ## SCIM (User Provisioning)
 
 ```
-GetScimServiceProviderConfigAsync() → ScimServiceProviderConfig
-GetScimSchemasAsync() → ScimSchemasResponse
-GetScimResourceTypesAsync() → ScimResourceTypesResponse
-GetScimUsersAsync() → PaginatedScimUsers
-CreateScimUserAsync(CreateScimUserRequest) → ScimUser
+GetServiceProviderConfigAsync() → ScimServiceProviderConfig
+GetSchemasAsync() → List<ScimSchema>
+GetResourceTypesAsync() → List<ScimResourceType>
+GetUsersAsync(filter?, startIndex?, count?) → PaginatedScimUsers
+CreateUserAsync(CreateScimUserRequest) → ScimUser
+GetUserAsync(userId) → ScimUser
+ReplaceUserAsync(userId, ReplaceScimUserRequest) → ScimUserSummary
+PatchUserAsync(userId, ScimPatchRequest) → ScimUser
+DeleteUserAsync(userId)
+GetGroupsAsync(filter?, startIndex?, count?, excludedAttributes?) → PaginatedScimGroups
+CreateGroupAsync(ScimGroupRequest) → ScimGroup
+GetGroupAsync(groupId, excludedAttributes?) → ScimGroup
+ReplaceGroupAsync(groupId, ScimGroupRequest, excludedAttributes?) → ScimGroup
+PatchGroupAsync(groupId, ScimPatchRequest, excludedAttributes?) → ScimGroup
+DeleteGroupAsync(groupId)
 ```
 
 ## Health

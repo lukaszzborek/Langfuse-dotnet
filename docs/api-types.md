@@ -55,6 +55,19 @@ PromptMeta
   LastUpdatedAt: DateTime
   LastConfig: object?
 
+PromptMetaV3                 // returned by GetPromptListV3Async
+  Name: string
+  Type: PromptType           // Type of the latest version
+  Tags: List<string>
+  LatestVersion: int
+  LatestVersionCreatedAt: DateTime
+  ProductionVersion: int?    // null when no version has the production label
+  ProductionVersionCreatedAt: DateTime?
+
+PromptMetaListV3Response
+  Data: List<PromptMetaV3>
+  Meta: PromptMetaListV3Meta // Limit: int, Cursor: string? for the next page
+
 PromptType (enum): Text, Chat
 ```
 
@@ -75,6 +88,18 @@ PromptListRequest
   Name: string?              // Filter by name
   Tag: string?               // Filter by tag
   Label: string?             // Filter by label
+
+PromptListV3Request
+  Name, Label, Tag: string?
+  Version: int?              // Only prompts that have this version
+  Cursor: string?            // Meta.Cursor of the previous page
+  Limit: int?                // 1-100, default 10
+  FromUpdatedAt, ToUpdatedAt: DateTime?
+  Filter: string?            // JSON filter conditions; overrides the other filters
+
+UpdatePromptVersionRequest
+  NewLabels: List<string>?    // Labels to add
+  RemoveLabels: List<string>? // Labels to remove
 ```
 
 ---
@@ -383,10 +408,31 @@ Model
   TotalPrice: double?        // Total price per unit USD
   TokenizerId: string?
   TokenizerConfig: TokenizerConfig
-  IsLangfuseManaged: bool
+  Scope: ModelScope          // Only Project models can be changed through the project models API
+  IsLangfuseManaged: bool    // Obsolete: use Scope
   CreatedAt: DateTime
 
+ModelScope (enum): Project, Organization, Langfuse
+
 ModelUsageUnit (enum): Characters, Tokens, Milliseconds, Seconds, Images, Requests
+
+OrganizationModel
+  Id: string
+  Scope: ModelScope          // Organization or Langfuse
+  ModelName: string          // Unique within the organization
+  MatchPattern: string       // Postgres regex matched against the observation model
+  PricingTiers: List<PricingTier>
+  CreatedAt, UpdatedAt: DateTime
+
+UpsertOrganizationModelRequest
+  ModelName: string          // (required) creates or replaces the model with this name
+  MatchPattern: string       // (required)
+  PricingTiers: List<PricingTierInput>   // (required) exactly one default tier
+
+OrganizationModelListRequest
+  Page, Limit: int?
+  Scope: OrganizationModelScopeFilter?   // Organization (default), Langfuse, All
+  Search: string?            // Substring match on ModelName
 
 TokenizerConfig
   TokensPerName: int?        // Overhead per function name
@@ -461,6 +507,45 @@ ApiKeyResponse
   SecretKey: string           // Secret key (returned once on creation)
   DisplaySecretKey: string    // Masked secret key
   Note: string?
+```
+
+---
+
+## SCIM Group Types
+
+All SCIM group and membership endpoints need an organization-scoped API key.
+
+```
+ScimGroup
+  Id: string
+  DisplayName: string
+  ExternalId: string?        // ID in the identity provider
+  Members: List<ScimGroupMember>?   // null when excludedAttributes=members
+  Meta: ScimGroupMeta        // ResourceType, Created, LastModified, Location
+
+ScimGroupMember
+  Value: string              // SCIM user ID
+  Display: string?           // User's email
+  Ref: string                // "$ref" in JSON
+  Type: string
+
+ScimGroupRequest
+  DisplayName: string        // required
+  ExternalId: string?
+  Members: List<ScimGroupMemberReference>?   // { Value: userId }
+
+ScimPatchRequest
+  Schemas: List<string>      // defaults to PatchOp schema
+  Operations: List<ScimPatchOperation>   // { Op: add|remove|replace, Path?, Value? }
+
+ReplaceScimUserRequest
+  Active: bool?              // true adds to the organization, false removes
+  Roles: List<string>?       // first entry used: OWNER, ADMIN, MEMBER, VIEWER, NONE, AI_GATEWAY
+
+ScimUserSummary              // PUT user response, without name and emails
+  Id: string
+  UserName: string
+  Meta: ScimMeta
 ```
 
 ---

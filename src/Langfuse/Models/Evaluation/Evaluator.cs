@@ -6,10 +6,10 @@ namespace zborek.Langfuse.Models.Evaluation;
 /// <summary>
 ///     One evaluator that can be used for scoring. An evaluator describes how to score data; associated
 ///     evaluation rules describe which live objects should be evaluated. The latest definition and version
-///     metadata are flattened into this object. Concrete types: <see cref="LlmAsJudgeEvaluator" /> and
-///     <see cref="CodeEvaluator" />.
+///     metadata are flattened into this object. Concrete types: <see cref="LlmAsJudgeEvaluator" />,
+///     <see cref="CodeEvaluator" /> and <see cref="DecisionModelEvaluator" />.
 /// </summary>
-[JsonConverter(typeof(EvaluatorTypeConverter<Evaluator, LlmAsJudgeEvaluator, CodeEvaluator>))]
+[JsonConverter(typeof(EvaluatorTypeConverter<Evaluator, LlmAsJudgeEvaluator, CodeEvaluator, DecisionModelEvaluator>))]
 public abstract class Evaluator
 {
     /// <summary>

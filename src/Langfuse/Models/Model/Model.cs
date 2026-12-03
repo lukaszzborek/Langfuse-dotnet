@@ -68,8 +68,17 @@ public class Model
     public TokenizerConfig TokenizerConfig { get; set; } = new();
 
     /// <summary>
-    ///     Whether this model is managed by Langfuse (predefined) or custom-defined by the user.
+    ///     Owner of the model definition. Only <see cref="ModelScope.Project" /> models can be changed through the
+    ///     project models API.
     /// </summary>
+    [JsonPropertyName("scope")]
+    public ModelScope Scope { get; set; }
+
+    /// <summary>
+    ///     True when the model cannot be changed through the project models API, i.e. <see cref="Scope" /> is
+    ///     <see cref="ModelScope.Organization" /> or <see cref="ModelScope.Langfuse" />.
+    /// </summary>
+    [Obsolete("Use Scope instead.")]
     [JsonPropertyName("isLangfuseManaged")]
     public bool IsLangfuseManaged { get; set; }
 

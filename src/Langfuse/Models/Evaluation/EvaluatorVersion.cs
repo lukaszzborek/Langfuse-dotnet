@@ -4,10 +4,11 @@ using zborek.Langfuse.Converters;
 namespace zborek.Langfuse.Models.Evaluation;
 
 /// <summary>
-///     One stored evaluator version. Concrete types: <see cref="LlmAsJudgeEvaluatorVersion" /> and
-///     <see cref="CodeEvaluatorVersion" />.
+///     One stored evaluator version. Concrete types: <see cref="LlmAsJudgeEvaluatorVersion" />,
+///     <see cref="CodeEvaluatorVersion" /> and <see cref="DecisionModelEvaluatorVersion" />.
 /// </summary>
-[JsonConverter(typeof(EvaluatorTypeConverter<EvaluatorVersion, LlmAsJudgeEvaluatorVersion, CodeEvaluatorVersion>))]
+[JsonConverter(typeof(EvaluatorTypeConverter<EvaluatorVersion, LlmAsJudgeEvaluatorVersion, CodeEvaluatorVersion,
+    DecisionModelEvaluatorVersion>))]
 public abstract class EvaluatorVersion
 {
     /// <summary>

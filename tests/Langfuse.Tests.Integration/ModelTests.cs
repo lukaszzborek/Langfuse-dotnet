@@ -55,7 +55,7 @@ public class ModelTests
         model.InputPrice.ShouldBe(0.001);
         model.OutputPrice.ShouldBe(0.002);
         model.Unit.ShouldBe(ModelUsageUnit.Tokens);
-        model.IsLangfuseManaged.ShouldBeFalse();
+        model.Scope.ShouldBe(ModelScope.Project);
     }
 
     [Fact]
@@ -195,7 +195,7 @@ public class ModelTests
 
         result.ShouldNotBeNull();
         result.Data.ShouldNotBeNull();
-        result.Data.ShouldContain(m => m.IsLangfuseManaged);
+        result.Data.ShouldContain(m => m.Scope == ModelScope.Langfuse);
     }
 
     [Fact]
@@ -228,7 +228,7 @@ public class ModelTests
         model.Unit.ShouldBe(ModelUsageUnit.Tokens);
         model.StartDate.ShouldNotBeNull();
         model.StartDate.Value.Date.ShouldBe(startDate.Date);
-        model.IsLangfuseManaged.ShouldBeFalse();
+        model.Scope.ShouldBe(ModelScope.Project);
     }
 
     [Fact]
@@ -257,6 +257,6 @@ public class ModelTests
         model.InputPrice.ShouldBe(inputPrice);
         model.OutputPrice.ShouldBe(outputPrice);
         model.Unit.ShouldBe(ModelUsageUnit.Tokens);
-        model.IsLangfuseManaged.ShouldBeFalse();
+        model.Scope.ShouldBe(ModelScope.Project);
     }
 }

@@ -249,6 +249,163 @@ public class LangfuseClientEvaluatorsTests
         await Should.ThrowAsync<ArgumentException>(async () => await _client.GetEvaluatorVersionsAsync(""));
     }
 
+    // The type discriminators sit after other properties on purpose: the converters must not depend on order.
+    private const string DecisionModelEvaluatorJson = @"{
+            ""id"": ""ev-3"",
+            ""name"": ""support-quality"",
+            ""status"": ""active"",
+            ""evaluationRuleAssignments"": [],
+            ""createdAt"": ""2024-01-01T00:00:00Z"",
+            ""updatedAt"": ""2024-01-01T00:00:00Z"",
+            ""versionId"": ""ver-1"",
+            ""version"": 1,
+            ""versionCreatedAt"": ""2024-01-01T00:00:00Z"",
+            ""variables"": [""user_message""],
+            ""variableMapping"": [{ ""variable"": ""user_message"", ""source"": ""input"" }],
+            ""modelConfig"": { ""provider"": ""dm"", ""model"": ""judge-1"" },
+            ""questions"": [
+                { ""criteria"": [{ ""value"": ""yes"" }, { ""value"": ""no"", ""description"": ""Not resolved"" }],
+                  ""type"": ""choice"", ""id"": ""q1"", ""scoreName"": ""resolved"", ""instructions"": ""Was `user_message` resolved?"" },
+                { ""type"": ""score"", ""id"": ""q2"", ""scoreName"": ""tone"", ""instructions"": { ""focus"": ""tone"" },
+                  ""criteria"": [{ ""description"": ""rude"" }, { ""description"": ""polite"" }] },
+                { ""type"": ""boolean"", ""id"": ""q3"", ""scoreName"": ""on_topic"", ""instructions"": ""On topic?"",
+                  ""criteria"": { ""true"": { ""description"": ""stays on topic"" } } }
+            ],
+            ""type"": ""decision_model""
+        }";
+
+    [Fact]
+    public async Task GetEvaluatorAsync_DecisionModel_DeserializesQuestions()
+    {
+        _httpHandler.SetupJsonResponse(HttpStatusCode.OK, DecisionModelEvaluatorJson);
+
+        var result = await _client.GetEvaluatorAsync("ev-3", TestContext.Current.CancellationToken);
+
+        var evaluator = result.ShouldBeOfType<DecisionModelEvaluator>();
+        evaluator.Type.ShouldBe(EvaluatorType.Decision_Model);
+        evaluator.ModelConfig.Provider.ShouldBe("dm");
+        evaluator.VariableMapping.Single().Variable.ShouldBe("user_message");
+        evaluator.Questions.Length.ShouldBe(3);
+
+        var choice = evaluator.Questions[0].ShouldBeOfType<DecisionModelChoiceQuestion>();
+        choice.ScoreName.ShouldBe("resolved");
+        choice.Criteria.Select(c => c.Value).ShouldBe(["yes", "no"]);
+        ((JsonElement)choice.Instructions).GetString().ShouldBe("Was `user_message` resolved?");
+
+        var score = evaluator.Questions[1].ShouldBeOfType<DecisionModelScoreQuestion>();
+        ((JsonElement)score.Instructions).GetProperty("focus").GetString().ShouldBe("tone");
+        score.Criteria.Length.ShouldBe(2);
+
+        var boolean = evaluator.Questions[2].ShouldBeOfType<DecisionModelBooleanQuestion>();
+        boolean.Criteria.ShouldNotBeNull();
+        boolean.Criteria.True.ShouldNotBeNull();
+        boolean.Criteria.False.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task CreateEvaluatorAsync_DecisionModel_SendsQuestionsWithDiscriminators()
+    {
+        _httpHandler.SetupJsonResponse(HttpStatusCode.OK, DecisionModelEvaluatorJson);
+
+        var request = new CreateDecisionModelEvaluatorRequest
+        {
+            Name = "support-quality",
+            ModelConfig = new EvaluatorModelConfig { Provider = "dm", Model = "judge-1" },
+            VariableMapping =
+            [
+                new PromptVariableMappingInput { Variable = "user_message", Source = PromptVariableMappingSource.Input }
+            ],
+            Questions =
+            [
+                new DecisionModelChoiceQuestion
+                {
+                    Id = "q1",
+                    ScoreName = "resolved",
+                    Instructions = "Was `user_message` resolved?",
+                    Criteria = [new DecisionModelChoiceCriterion { Value = "yes" }, new DecisionModelChoiceCriterion { Value = "no" }]
+                },
+                new DecisionModelBooleanQuestion
+                {
+                    Id = "q2",
+                    ScoreName = "on_topic",
+                    Instructions = new Dictionary<string, string> { ["focus"] = "topic" },
+                    Criteria = new DecisionModelBooleanCriteria
+                    {
+                        False = new DecisionModelBooleanCriterion { Description = "drifts off topic" }
+                    }
+                }
+            ]
+        };
+
+        var result = await _client.CreateEvaluatorAsync(request, TestContext.Current.CancellationToken);
+
+        result.ShouldBeOfType<DecisionModelEvaluator>();
+        var body = await _httpHandler.GetLastRequestBodyAsync();
+        body.ShouldNotBeNull();
+        using var json = JsonDocument.Parse(body);
+        var root = json.RootElement;
+        root.GetProperty("type").GetString().ShouldBe("decision_model");
+        root.GetProperty("modelConfig").GetProperty("provider").GetString().ShouldBe("dm");
+        var questions = root.GetProperty("questions");
+        questions[0].GetProperty("type").GetString().ShouldBe("choice");
+        questions[0].GetProperty("criteria").GetArrayLength().ShouldBe(2);
+        questions[1].GetProperty("type").GetString().ShouldBe("boolean");
+        questions[1].GetProperty("instructions").GetProperty("focus").GetString().ShouldBe("topic");
+        questions[1].GetProperty("criteria").GetProperty("false").GetProperty("description").GetString()
+            .ShouldBe("drifts off topic");
+        questions[1].GetProperty("criteria").TryGetProperty("true", out _).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task UpdateEvaluatorAsync_DecisionModel_SendsTypeAndQuestions()
+    {
+        _httpHandler.SetupJsonResponse(HttpStatusCode.OK, DecisionModelEvaluatorJson);
+
+        var request = new UpdateDecisionModelEvaluatorRequest
+        {
+            ModelConfig = new EvaluatorModelConfig { Provider = "dm", Model = "judge-2" },
+            VariableMapping =
+                [new PromptVariableMappingInput { Variable = "x", Source = PromptVariableMappingSource.Output }],
+            Questions =
+            [
+                new DecisionModelScoreQuestion
+                {
+                    Id = "q1",
+                    ScoreName = "quality",
+                    Instructions = "Rate it",
+                    Criteria =
+                    [
+                        new DecisionModelScoreCriterion { Description = "bad" },
+                        new DecisionModelScoreCriterion { Description = "good" }
+                    ]
+                }
+            ]
+        };
+
+        await _client.UpdateEvaluatorAsync("ev-3", request, TestContext.Current.CancellationToken);
+
+        var body = await _httpHandler.GetLastRequestBodyAsync();
+        body.ShouldNotBeNull();
+        body.ShouldContain("\"type\":\"decision_model\"");
+        body.ShouldContain("\"type\":\"score\"");
+        _httpHandler.LastRequest?.Method.ShouldBe(HttpMethod.Patch);
+    }
+
+    [Fact]
+    public async Task GetEvaluatorVersionsAsync_DecisionModel_DeserializesVersion()
+    {
+        _httpHandler.SetupJsonResponse(HttpStatusCode.OK, @"{ ""data"": [
+            { ""id"": ""ver-1"", ""version"": 1, ""createdAt"": ""2024-01-01T00:00:00Z"", ""type"": ""decision_model"",
+              ""variables"": [], ""variableMapping"": [], ""modelConfig"": { ""provider"": ""dm"", ""model"": ""m"" },
+              ""questions"": [{ ""type"": ""boolean"", ""id"": ""q"", ""scoreName"": ""s"", ""instructions"": ""i"" }] }
+        ], ""meta"": {} }");
+
+        var result = await _client.GetEvaluatorVersionsAsync("ev-3", cancellationToken: TestContext.Current.CancellationToken);
+
+        var version = result.Data.Single().ShouldBeOfType<DecisionModelEvaluatorVersion>();
+        version.Questions.Single().ShouldBeOfType<DecisionModelBooleanQuestion>().Criteria.ShouldBeNull();
+    }
+
     private class TestHttpMessageHandler : HttpMessageHandler
     {
         private readonly List<HttpRequestMessage> _requests = new();
