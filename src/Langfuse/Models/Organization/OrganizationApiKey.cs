@@ -55,4 +55,11 @@ public record OrganizationApiKey
     /// </summary>
     [JsonPropertyName("displaySecretKey")]
     public required string DisplaySecretKey { get; init; }
+
+    /// <summary>
+    ///     Permission set assigned to the API key, such as <c>ADMIN</c> or <c>LEGACY_ORGANIZATION_API_KEY</c>.
+    ///     Null if the key does not have exactly one permission set.
+    /// </summary>
+    [JsonPropertyName("role")]
+    public string? Role { get; init; }
 }

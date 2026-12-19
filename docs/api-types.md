@@ -507,6 +507,7 @@ ApiKeyResponse
   SecretKey: string           // Secret key (returned once on creation)
   DisplaySecretKey: string    // Masked secret key
   Note: string?
+  Role: string?               // Permission set, LEGACY_PROJECT_API_KEY if none was requested
 ```
 
 ---
@@ -541,11 +542,6 @@ ScimPatchRequest
 ReplaceScimUserRequest
   Active: bool?              // true adds to the organization, false removes
   Roles: List<string>?       // first entry used: OWNER, ADMIN, MEMBER, VIEWER, NONE, AI_GATEWAY
-
-ScimUserSummary              // PUT user response, without name and emails
-  Id: string
-  UserName: string
-  Meta: ScimMeta
 ```
 
 ---

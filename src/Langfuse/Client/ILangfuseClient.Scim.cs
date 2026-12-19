@@ -78,28 +78,30 @@ public partial interface ILangfuseClient
     /// <summary>
     ///     Replaces a user's organization membership via SCIM. <c>active: true</c> adds the user to the organization,
     ///     <c>active: false</c> removes them. When roles are omitted, an existing membership keeps its role and a new
-    ///     one gets the <c>NONE</c> role.
+    ///     one gets the <c>NONE</c> role. Roles sent without <c>active</c> update the role of an existing member.
     /// </summary>
     /// <param name="userId">The unique identifier of the user</param>
     /// <param name="request">Membership state and optional role</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The user without name and email addresses</returns>
+    /// <returns>The SCIM user</returns>
     /// <exception cref="LangfuseApiException">Thrown when the user is not found or an API error occurs</exception>
     /// <remarks>Enterprise feature: requires an organization-scoped API key</remarks>
-    Task<ScimUserSummary> ReplaceUserAsync(string userId, ReplaceScimUserRequest request,
+    Task<ScimUser> ReplaceUserAsync(string userId, ReplaceScimUserRequest request,
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    ///     Updates a user's organization membership with a SCIM PatchOp. Only <c>replace</c> operations that set
-    ///     <c>active</c> are supported.
+    ///     Updates a user's organization membership with a SCIM PatchOp. Acts on <c>active</c> and <c>roles</c> in
+    ///     <c>add</c> or <c>replace</c> operations; other attributes and <c>remove</c> operations are ignored.
+    ///     <c>active: true</c> adds the user with the <c>NONE</c> role if they are not a member yet, <c>roles</c> sets
+    ///     the organization role, and <c>active: false</c> removes the user.
     /// </summary>
     /// <param name="userId">The unique identifier of the user</param>
     /// <param name="request">SCIM PatchOp request</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The updated SCIM user</returns>
+    /// <returns>The updated SCIM user, or null when the request removed the user (204 No Content)</returns>
     /// <exception cref="LangfuseApiException">Thrown when the user is not found or an API error occurs</exception>
     /// <remarks>Enterprise feature: requires an organization-scoped API key</remarks>
-    Task<ScimUser> PatchUserAsync(string userId, ScimPatchRequest request,
+    Task<ScimUser?> PatchUserAsync(string userId, ScimPatchRequest request,
         CancellationToken cancellationToken = default);
 
     /// <summary>

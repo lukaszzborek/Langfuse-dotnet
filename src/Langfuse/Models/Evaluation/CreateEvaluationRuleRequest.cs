@@ -27,6 +27,13 @@ public class CreateEvaluationRuleRequest
     public double? Sampling { get; init; }
 
     /// <summary>
+    ///     What the rule evaluates. Omit to use the default of <see cref="EvaluationRuleTarget.Observation" />.
+    ///     Cannot be changed after creation.
+    /// </summary>
+    [JsonPropertyName("target")]
+    public EvaluationRuleTarget? Target { get; init; }
+
+    /// <summary>
     ///     Conditions used to select observations. Omit to match every incoming observation.
     /// </summary>
     [JsonPropertyName("filter")]

@@ -197,7 +197,7 @@ GetOrganizationProjectsAsync() → OrganizationProjectsResponse
 GetApiKeysAsync() → OrganizationApiKeysResponse
 CreateApiKeyAsync(CreateApiKeyRequest) → ApiKeyResponse
 DeleteApiKeyAsync(id) → ApiKeyDeletionResponse
-GetMembershipsAsync() → MembershipsResponse
+GetMembershipsAsync(email?) → MembershipsResponse
 CreateMembershipAsync(CreateMembershipRequest) → MembershipResponse
 DeleteMembershipAsync(userId, DeleteMembershipRequest) → MembershipDeletionResponse
 ```
@@ -221,8 +221,8 @@ GetResourceTypesAsync() → List<ScimResourceType>
 GetUsersAsync(filter?, startIndex?, count?) → PaginatedScimUsers
 CreateUserAsync(CreateScimUserRequest) → ScimUser
 GetUserAsync(userId) → ScimUser
-ReplaceUserAsync(userId, ReplaceScimUserRequest) → ScimUserSummary
-PatchUserAsync(userId, ScimPatchRequest) → ScimUser
+ReplaceUserAsync(userId, ReplaceScimUserRequest) → ScimUser
+PatchUserAsync(userId, ScimPatchRequest) → ScimUser?   // null when the user was removed (204)
 DeleteUserAsync(userId)
 GetGroupsAsync(filter?, startIndex?, count?, excludedAttributes?) → PaginatedScimGroups
 CreateGroupAsync(ScimGroupRequest) → ScimGroup

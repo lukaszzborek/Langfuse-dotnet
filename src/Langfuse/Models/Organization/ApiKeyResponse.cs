@@ -55,4 +55,10 @@ public class ApiKeyResponse
     [Obsolete("Use Name instead.")]
     [JsonPropertyName("note")]
     public string? Note { get; set; }
+
+    /// <summary>
+    ///     Permission set assigned to the API key. <c>LEGACY_PROJECT_API_KEY</c> if no role was requested.
+    /// </summary>
+    [JsonPropertyName("role")]
+    public string? Role { get; set; }
 }

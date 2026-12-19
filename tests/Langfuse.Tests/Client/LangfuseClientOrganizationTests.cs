@@ -25,6 +25,17 @@ public class LangfuseClientOrganizationTests
     }
 
     [Fact]
+    public async Task GetMembershipsAsync_WithEmail_EscapesEmailQuery()
+    {
+        _httpHandler.SetupResponse(HttpStatusCode.OK, @"{ ""memberships"": [] }");
+
+        await _client.GetMembershipsAsync("a+b@test.com", TestContext.Current.CancellationToken);
+
+        _httpHandler.LastRequest?.RequestUri?.PathAndQuery
+            .ShouldBe("/api/public/organizations/memberships?email=a%2Bb%40test.com");
+    }
+
+    [Fact]
     public async Task DeleteOrganizationMembershipAsync_Success()
     {
         // Arrange

@@ -18,4 +18,10 @@ public class ModelListRequest
     /// </summary>
     [JsonPropertyName("limit")]
     public int? Limit { get; set; }
+
+    /// <summary>
+    ///     Only return models with this scope. Returns all visible scopes when null.
+    /// </summary>
+    [JsonPropertyName("scope")]
+    public ModelScope? Scope { get; set; }
 }

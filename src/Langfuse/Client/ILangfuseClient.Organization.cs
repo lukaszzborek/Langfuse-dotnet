@@ -8,11 +8,16 @@ public partial interface ILangfuseClient
     /// <summary>
     ///     Retrieves all memberships for the organization associated with the API key
     /// </summary>
+    /// <param name="email">
+    ///     Optional email (case-insensitive). Only the membership of that user is returned, or an empty list if no
+    ///     member matches.
+    /// </param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>List of organization memberships with user details and roles</returns>
     /// <exception cref="LangfuseApiException">Thrown when an API error occurs</exception>
     /// <remarks>Requires organization-scoped API key for access</remarks>
-    Task<MembershipsResponse> GetMembershipsAsync(CancellationToken cancellationToken = default);
+    Task<MembershipsResponse> GetMembershipsAsync(string? email = null,
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     ///     Creates or updates a membership for the organization associated with the API key

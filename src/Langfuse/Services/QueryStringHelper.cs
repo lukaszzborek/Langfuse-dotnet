@@ -196,6 +196,7 @@ internal static class QueryStringHelper
 
         AddParameter(parameters, "page", request.Page);
         AddParameter(parameters, "limit", request.Limit);
+        AddParameter(parameters, "scope", request.Scope?.ToString().ToUpperInvariant());
 
         return parameters.Count > 0 ? "?" + string.Join("&", parameters) : string.Empty;
     }

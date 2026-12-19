@@ -38,5 +38,12 @@ public enum PromptVariableMappingSource
     /// <summary>
     ///     The experiment item's metadata when the observation belongs to an experiment.
     /// </summary>
-    Experiment_Item_Metadata
+    Experiment_Item_Metadata,
+
+    /// <summary>
+    ///     The trace messages, for trace rules only. The value is a list of threads shaped
+    ///     <c>{messages: [{role, parts}]}</c>. Use the JSONPath <c>$[0].messages</c> for the first thread or
+    ///     <c>$[-1:].messages</c> for the last one. Negative indices such as <c>$[-1]</c> are rejected.
+    /// </summary>
+    Threads
 }

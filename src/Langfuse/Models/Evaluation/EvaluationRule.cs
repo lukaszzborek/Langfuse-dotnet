@@ -22,6 +22,14 @@ public class EvaluationRule
     public required string Name { get; init; }
 
     /// <summary>
+    ///     What the rule evaluates: <c>observation</c>, <c>trace</c>, <c>legacy_trace</c> or <c>legacy_dataset</c>.
+    ///     Legacy rules are read-only apart from deactivation and deletion.
+    /// </summary>
+    /// <remarks>A string, not <see cref="EvaluationRuleTarget" />, because responses also carry the legacy values.</remarks>
+    [JsonPropertyName("target")]
+    public string? Target { get; init; }
+
+    /// <summary>
     ///     User who created this rule, or null when no user can be resolved.
     /// </summary>
     [JsonPropertyName("createdBy")]

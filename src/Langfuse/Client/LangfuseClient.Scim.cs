@@ -1,4 +1,6 @@
-﻿using System.Text;
+﻿using System.Net;
+using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using zborek.Langfuse.Models.Core;
 using zborek.Langfuse.Models.Scim;
@@ -117,20 +119,33 @@ internal partial class LangfuseClient
             cancellationToken);
     }
 
-    public async Task<ScimUserSummary> ReplaceUserAsync(string userId, ReplaceScimUserRequest request,
+    public async Task<ScimUser> ReplaceUserAsync(string userId, ReplaceScimUserRequest request,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return await PutAsync<ScimUserSummary>($"/api/public/scim/Users/{EscapeId(userId, nameof(userId))}",
+        return await PutAsync<ScimUser>($"/api/public/scim/Users/{EscapeId(userId, nameof(userId))}",
             request, "Replace SCIM User", cancellationToken);
     }
 
-    public async Task<ScimUser> PatchUserAsync(string userId, ScimPatchRequest request,
+    public async Task<ScimUser?> PatchUserAsync(string userId, ScimPatchRequest request,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return await PatchAsync<ScimUser>($"/api/public/scim/Users/{EscapeId(userId, nameof(userId))}",
-            request, "Patch SCIM User", cancellationToken);
+        var endpoint = $"/api/public/scim/Users/{EscapeId(userId, nameof(userId))}";
+        var content = new StringContent(JsonSerializer.Serialize(request, JsonOptions), Encoding.UTF8,
+            "application/json");
+
+        var response = await _httpClient.PatchAsync(endpoint, content, cancellationToken);
+        await EnsureSuccessStatusCodeAsync(response);
+
+        // Deactivating a user removes them, and the server then answers 204 with no body.
+        if (response.StatusCode == HttpStatusCode.NoContent)
+        {
+            return null;
+        }
+
+        return await response.Content.ReadFromJsonAsync<ScimUser>(JsonOptions, cancellationToken)
+               ?? throw new LangfuseApiException(500, "Failed to deserialize Patch SCIM User response");
     }
 
     public async Task<PaginatedScimGroups> GetGroupsAsync(

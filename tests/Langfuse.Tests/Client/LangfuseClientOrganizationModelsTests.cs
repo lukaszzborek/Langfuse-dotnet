@@ -55,6 +55,17 @@ public class LangfuseClientOrganizationModelsTests
     }
 
     [Fact]
+    public async Task GetModelListAsync_WithScope_AddsUppercaseScopeQuery()
+    {
+        _httpHandler.SetupJsonResponse(HttpStatusCode.OK, @"{ ""data"": [], ""meta"": {} }");
+
+        await _client.GetModelListAsync(new ModelListRequest { Limit = 5, Scope = ModelScope.Langfuse },
+            TestContext.Current.CancellationToken);
+
+        _httpHandler.LastRequest?.RequestUri?.PathAndQuery.ShouldBe("/api/public/models?limit=5&scope=LANGFUSE");
+    }
+
+    [Fact]
     public async Task GetOrganizationModelListAsync_NoRequest_HasNoQuery()
     {
         _httpHandler.SetupJsonResponse(HttpStatusCode.OK, @"{ ""data"": [], ""meta"": {} }");
