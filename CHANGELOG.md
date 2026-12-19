@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `DashboardWidgetChartConfig.Thresholds` with `DashboardWidgetChartThreshold` and `DashboardWidgetThresholdOperator`.
+
+### Changed
+
+- **Breaking:** `GetEvaluationRulesAsync(limit, cursor, target, cancellationToken)` takes `target` before `cancellationToken`.
+- **Breaking:** `GetMembershipsAsync(email, cancellationToken)` takes `email` before `cancellationToken`.
+- **Breaking:** `ReplaceUserAsync` returns `ScimUser` and `PatchUserAsync` returns `ScimUser?`; `ScimUserSummary` is removed.
+
 ## [0.17.0] - 2026-12-03
 
 Tracing now follows the OpenTelemetry GenAI semantic conventions from [semantic-conventions-genai](https://github.com/open-telemetry/semantic-conventions-genai) v0.1.0, and the API client follows the Langfuse v4.92.0 OpenAPI spec. Some tag values change type or name; see **Changed**.
