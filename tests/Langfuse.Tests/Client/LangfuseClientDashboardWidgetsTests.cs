@@ -77,7 +77,17 @@ public class LangfuseClientDashboardWidgetsTests
                 {
                     Column = "value_p95",
                     Order = DashboardWidgetSortOrder.Desc
-                }
+                },
+                Thresholds =
+                [
+                    new DashboardWidgetChartThreshold
+                    {
+                        Value = 5.5,
+                        Operator = DashboardWidgetThresholdOperator.Gte,
+                        Color = "amber",
+                        Label = "warning"
+                    }
+                ]
             }
         };
     }
@@ -112,6 +122,7 @@ public class LangfuseClientDashboardWidgetsTests
         body.ShouldContain("\"agg\":\"p95\"");
         body.ShouldContain("\"order\":\"DESC\"");
         body.ShouldContain("\"row_limit\":10");
+        body.ShouldContain("\"thresholds\":[{\"value\":5.5,\"operator\":\"GTE\",\"color\":\"amber\",\"label\":\"warning\"}]");
         body.ShouldNotContain("minVersion");
     }
 
@@ -150,7 +161,10 @@ public class LangfuseClientDashboardWidgetsTests
                                                               "row_limit": 50,
                                                               "show_value_labels": true,
                                                               "bins": null,
-                                                              "defaultSort": null
+                                                              "defaultSort": null,
+                                                              "thresholds": [
+                                                                { "value": 2, "operator": "NEQ", "color": "red", "label": null }
+                                                              ]
                                                             },
                                                             "minVersion": 2
                                                           }
@@ -171,6 +185,10 @@ public class LangfuseClientDashboardWidgetsTests
         result.ChartConfig.ShowValueLabels.ShouldBe(true);
         result.ChartConfig.Bins.ShouldBeNull();
         result.ChartConfig.DefaultSort.ShouldBeNull();
+        var threshold = result.ChartConfig.Thresholds.ShouldNotBeNull().ShouldHaveSingleItem();
+        threshold.Operator.ShouldBe(DashboardWidgetThresholdOperator.Neq);
+        threshold.Value.ShouldBe(2);
+        threshold.Label.ShouldBeNull();
         result.MinVersion.ShouldBe(2);
     }
 

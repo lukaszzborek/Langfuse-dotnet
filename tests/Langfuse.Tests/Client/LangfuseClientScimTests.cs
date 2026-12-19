@@ -91,6 +91,22 @@ public class LangfuseClientScimTests
     }
 
     [Fact]
+    public async Task PatchUserAsync_HttpClientTimeout_ThrowsRequestTimeout()
+    {
+        var httpClient = new HttpClient(new HangingHttpMessageHandler())
+        {
+            BaseAddress = new Uri("https://api.test.com/"),
+            Timeout = TimeSpan.FromMilliseconds(50)
+        };
+        var client = new LangfuseClient(httpClient, Substitute.For<ILogger<LangfuseClient>>());
+
+        var ex = await Should.ThrowAsync<LangfuseApiException>(async () =>
+            await client.PatchUserAsync("u-1", new ScimPatchRequest { Operations = [] }));
+
+        ex.StatusCode.ShouldBe((int)HttpStatusCode.RequestTimeout);
+    }
+
+    [Fact]
     public async Task PatchUserAsync_Error_ThrowsLangfuseApiException()
     {
         _httpHandler.SetupJsonResponse(HttpStatusCode.NotFound, @"{ ""message"": ""not found"" }");
@@ -173,6 +189,16 @@ public class LangfuseClientScimTests
         await Should.ThrowAsync<ArgumentException>(async () => await _client.DeleteGroupAsync(id!));
         await Should.ThrowAsync<ArgumentException>(async () =>
             await _client.ReplaceUserAsync(id!, new ReplaceScimUserRequest()));
+    }
+
+    private class HangingHttpMessageHandler : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        }
     }
 
     private class TestHttpMessageHandler : HttpMessageHandler

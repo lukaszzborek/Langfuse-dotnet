@@ -45,12 +45,14 @@ internal static class QueryStringHelper
     /// </summary>
     /// <param name="limit">Optional maximum number of items per page</param>
     /// <param name="cursor">Optional opaque cursor returned by the previous page</param>
-    /// <returns>Query string starting with '?', or an empty string when both are null</returns>
-    public static string BuildCursorLimitQuery(int? limit, string? cursor)
+    /// <param name="target">Optional target filter</param>
+    /// <returns>Query string starting with '?', or an empty string when all are null</returns>
+    public static string BuildCursorLimitQuery(int? limit, string? cursor, string? target = null)
     {
         var parameters = new List<string>();
         AddParameter(parameters, "limit", limit);
         AddParameter(parameters, "cursor", cursor);
+        AddParameter(parameters, "target", target);
         return parameters.Count > 0 ? "?" + string.Join("&", parameters) : string.Empty;
     }
 

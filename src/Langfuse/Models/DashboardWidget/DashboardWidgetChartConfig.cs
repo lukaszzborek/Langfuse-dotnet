@@ -46,4 +46,11 @@ public class DashboardWidgetChartConfig
     [JsonPropertyName("defaultSort")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DashboardWidgetDefaultSort? DefaultSort { get; init; }
+
+    /// <summary>
+    ///     Threshold lines for line charts, or value colouring for number tiles.
+    /// </summary>
+    [JsonPropertyName("thresholds")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DashboardWidgetChartThreshold[]? Thresholds { get; init; }
 }

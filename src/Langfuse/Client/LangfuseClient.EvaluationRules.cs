@@ -26,11 +26,7 @@ internal partial class LangfuseClient
         string? target = null,
         CancellationToken cancellationToken = default)
     {
-        var query = QueryStringHelper.BuildCursorLimitQuery(limit, cursor);
-        if (!string.IsNullOrEmpty(target))
-        {
-            query += $"{(query.Length == 0 ? "?" : "&")}target={Uri.EscapeDataString(target)}";
-        }
+        var query = QueryStringHelper.BuildCursorLimitQuery(limit, cursor, target);
 
         return await GetAsync<EvaluationRulesPage>($"/api/public/v2/evaluation-rules{query}",
             "Get Evaluation Rules", cancellationToken);
