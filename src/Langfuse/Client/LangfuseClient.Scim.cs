@@ -56,7 +56,10 @@ internal partial class LangfuseClient
             Id = resource.Id,
             Name = resource.Name,
             Description = resource.Description,
-            Attributes = new List<ScimAttribute>()
+            Attributes = resource.Attributes
+                .Select(a => JsonSerializer.SerializeToElement(a, JsonOptions).Deserialize<ScimAttribute>(JsonOptions))
+                .OfType<ScimAttribute>()
+                .ToList()
         }).ToList();
     }
 
@@ -91,21 +94,8 @@ internal partial class LangfuseClient
     public async Task<ScimUser> CreateUserAsync(CreateScimUserRequest request,
         CancellationToken cancellationToken = default)
     {
-        // This method uses different content type (application/scim+json), so using manual pattern
-        var json = JsonSerializer.Serialize(request, JsonOptions);
-        var content = new StringContent(json, Encoding.UTF8, "application/scim+json");
-
-        var response = await _httpClient.PostAsync("/api/public/scim/Users", content, cancellationToken);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
-            throw new LangfuseApiException((int)response.StatusCode, $"Failed to create SCIM user: {errorContent}");
-        }
-
-        var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
-        return JsonSerializer.Deserialize<ScimUser>(responseContent, JsonOptions)
-               ?? throw new LangfuseApiException(500, "Failed to deserialize response");
+        ArgumentNullException.ThrowIfNull(request);
+        return await PostAsync<ScimUser>("/api/public/scim/Users", request, "Create SCIM User", cancellationToken);
     }
 
     public async Task<ScimUser> GetUserAsync(string userId, CancellationToken cancellationToken = default)

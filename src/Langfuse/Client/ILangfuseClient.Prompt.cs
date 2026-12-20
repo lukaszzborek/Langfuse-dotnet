@@ -32,12 +32,16 @@ public partial interface ILangfuseClient
     /// <param name="promptName">The unique name of the prompt to retrieve</param>
     /// <param name="version">Optional specific version number to retrieve</param>
     /// <param name="label">Optional label to target a specific labeled version (e.g., "production", "latest")</param>
+    /// <param name="resolve">
+    ///     Whether to resolve prompt dependencies (server default: true). Pass false to get the raw stored prompt with
+    ///     dependency tags intact; this bypasses prompt caching and is meant for debugging, not production fetches.
+    /// </param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The prompt with content, configuration, and version metadata</returns>
     /// <exception cref="LangfuseApiException">Thrown when the prompt is not found or an API error occurs</exception>
     /// <remarks>If neither version nor label is specified, returns the latest version</remarks>
     Task<PromptModel> GetPromptAsync(string promptName, int? version = null, string? label = null,
-        CancellationToken cancellationToken = default);
+        bool? resolve = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     ///     Creates a new prompt with initial version

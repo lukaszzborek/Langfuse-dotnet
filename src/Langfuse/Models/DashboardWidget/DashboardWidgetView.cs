@@ -32,5 +32,10 @@ public enum DashboardWidgetView
     /// <summary>
     ///     Billable units recorded for the project.
     /// </summary>
-    BillableUnits
+    BillableUnits,
+
+    /// <summary>
+    ///     Legacy trace-level data. Appears only in responses for widgets created before this API existed.
+    /// </summary>
+    Traces
 }

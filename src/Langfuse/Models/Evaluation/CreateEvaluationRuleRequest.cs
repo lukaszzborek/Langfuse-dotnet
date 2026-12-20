@@ -21,7 +21,7 @@ public class CreateEvaluationRuleRequest
     public required bool Enabled { get; init; }
 
     /// <summary>
-    ///     Fraction of matching observations to evaluate. Omit to use the default of 1, which evaluates every match.
+    ///     Fraction of matching observations, or traces for trace rules, to evaluate. Omit to use the default of 1, which evaluates every match.
     /// </summary>
     [JsonPropertyName("sampling")]
     public double? Sampling { get; init; }
@@ -34,7 +34,7 @@ public class CreateEvaluationRuleRequest
     public EvaluationRuleTarget? Target { get; init; }
 
     /// <summary>
-    ///     Conditions used to select observations. Omit to match every incoming observation.
+    ///     Conditions used to select observations, or traces for trace rules. Omit to match every incoming item.
     /// </summary>
     [JsonPropertyName("filter")]
     public EvaluationRuleFilter[]? Filter { get; init; }

@@ -22,14 +22,14 @@ internal partial class LangfuseClient
     }
 
     public async Task<PromptModel> GetPromptAsync(string promptName, int? version = null, string? label = null,
-        CancellationToken cancellationToken = default)
+        bool? resolve = null, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(promptName))
         {
             throw new ArgumentException("Prompt name cannot be null or empty", nameof(promptName));
         }
 
-        var query = QueryStringHelper.BuildVersionLabelQuery(version, label);
+        var query = QueryStringHelper.BuildVersionLabelQuery(version, label, resolve: resolve);
         var endpoint = $"/api/public/v2/prompts/{Uri.EscapeDataString(promptName)}{query}";
         return await GetAsync<PromptModel>(endpoint, "Get Prompt", cancellationToken);
     }

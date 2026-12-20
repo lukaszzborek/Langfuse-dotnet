@@ -22,5 +22,10 @@ public enum ScoreConfigDataType
     /// <summary>
     ///     Categorical scores - predefined string categories.
     /// </summary>
-    Categorical
+    Categorical,
+
+    /// <summary>
+    ///     Free-text scores.
+    /// </summary>
+    Text
 }

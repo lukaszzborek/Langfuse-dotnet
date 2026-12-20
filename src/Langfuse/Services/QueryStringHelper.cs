@@ -62,13 +62,16 @@ internal static class QueryStringHelper
     /// <param name="version">Optional version number</param>
     /// <param name="label">Optional label</param>
     /// <param name="includeContent">Optional flag to include file content</param>
+    /// <param name="resolve">Optional flag to resolve prompt dependencies</param>
     /// <returns>Query string starting with '?', or an empty string when all are null</returns>
-    public static string BuildVersionLabelQuery(int? version, string? label, bool? includeContent = null)
+    public static string BuildVersionLabelQuery(int? version, string? label, bool? includeContent = null,
+        bool? resolve = null)
     {
         var parameters = new List<string>();
         AddParameter(parameters, "version", version);
         AddParameter(parameters, "label", label);
         AddParameter(parameters, "includeContent", includeContent);
+        AddParameter(parameters, "resolve", resolve);
         return parameters.Count > 0 ? "?" + string.Join("&", parameters) : string.Empty;
     }
 

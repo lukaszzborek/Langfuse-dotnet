@@ -14,6 +14,36 @@ public class PublicApiErrorDetails
     public List<PublicApiValidationIssue>? Issues { get; set; }
 
     /// <summary>
+    ///     The field the error relates to.
+    /// </summary>
+    [JsonPropertyName("field")]
+    public string? Field { get; set; }
+
+    /// <summary>
+    ///     The column the error relates to.
+    /// </summary>
+    [JsonPropertyName("column")]
+    public string? Column { get; set; }
+
+    /// <summary>
+    ///     The values that were rejected as invalid.
+    /// </summary>
+    [JsonPropertyName("invalidValues")]
+    public List<string>? InvalidValues { get; set; }
+
+    /// <summary>
+    ///     The values that would have been accepted.
+    /// </summary>
+    [JsonPropertyName("allowedValues")]
+    public List<string>? AllowedValues { get; set; }
+
+    /// <summary>
+    ///     The offending value.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public string? Value { get; set; }
+
+    /// <summary>
     ///     The maximum number of requests allowed within the current rate-limit window.
     /// </summary>
     [JsonPropertyName("limit")]

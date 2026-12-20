@@ -57,6 +57,19 @@ public class LangfuseClientPromptTests
     }
 
     [Fact]
+    public async Task GetPromptAsync_WithResolveFalse_AddsResolveQuery()
+    {
+        _httpHandler.SetupJsonResponse(HttpStatusCode.OK,
+            @"{ ""type"": ""text"", ""name"": ""greeting"", ""version"": 1, ""prompt"": ""Hi"", ""labels"": [], ""tags"": [], ""config"": {} }");
+
+        await _client.GetPromptAsync("greeting", label: "production", resolve: false,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        _httpHandler.LastRequest?.RequestUri?.PathAndQuery.ShouldBe(
+            "/api/public/v2/prompts/greeting?label=production&resolve=false");
+    }
+
+    [Fact]
     public async Task GetPromptListV3Async_NoRequest_HasNoQuery()
     {
         _httpHandler.SetupJsonResponse(HttpStatusCode.OK, @"{ ""data"": [], ""meta"": { ""limit"": 10 } }");

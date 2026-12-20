@@ -25,6 +25,11 @@ public enum ScoreDataType
     Categorical,
 
     /// <summary>
+    ///     Free-text
+    /// </summary>
+    Text,
+
+    /// <summary>
     ///     Correction - used for correction scores that override other scores
     /// </summary>
     Correction

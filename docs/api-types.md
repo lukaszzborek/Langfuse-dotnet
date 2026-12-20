@@ -207,13 +207,13 @@ GetScoresV3Response
   Data: ScoreV3[]            // Scores (polymorphic on data type)
   Meta: GetScoresV3Meta      // Cursor pagination
 
-ScoreDataType (enum): Numeric, Boolean, Categorical, Correction
+ScoreDataType (enum): Numeric, Boolean, Categorical, Text, Correction
 ScoreSource (enum): Annotation, Api, Eval
 
 ScoreConfig
   Id: string                 // Config ID
   Name: string               // Config name
-  DataType: ScoreConfigDataType  // Numeric, Boolean, Categorical
+  DataType: ScoreConfigDataType  // Numeric, Boolean, Categorical, Text
   IsArchived: bool
   Description: string?
   MinValue: double?          // Min value (numeric)

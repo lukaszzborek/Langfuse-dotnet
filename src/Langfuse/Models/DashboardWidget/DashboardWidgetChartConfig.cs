@@ -8,8 +8,9 @@ namespace zborek.Langfuse.Models.DashboardWidget;
 /// <remarks>
 ///     <see cref="Type" /> must match the widget's top-level chart type.
 ///     <see cref="RowLimit" /> applies to total-value charts and pivot tables,
-///     <see cref="Bins" /> applies to histograms, and
-///     <see cref="DefaultSort" /> applies to pivot tables.
+///     <see cref="Bins" /> applies to histograms,
+///     <see cref="DefaultSort" /> applies to pivot tables, and
+///     <see cref="Thresholds" /> applies to number tiles.
 /// </remarks>
 public class DashboardWidgetChartConfig
 {

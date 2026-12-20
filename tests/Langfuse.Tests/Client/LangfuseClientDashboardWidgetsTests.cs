@@ -41,8 +41,7 @@ public class LangfuseClientDashboardWidgetsTests
             },
             Filters = Array.Empty<DashboardWidgetFilter>(),
             ChartType = DashboardWidgetChartType.LineTimeSeries,
-            ChartConfig = new DashboardWidgetChartConfig { Type = DashboardWidgetChartType.LineTimeSeries },
-            MinVersion = 2
+            ChartConfig = new DashboardWidgetChartConfig { Type = DashboardWidgetChartType.LineTimeSeries }
         };
     }
 
@@ -166,7 +165,9 @@ public class LangfuseClientDashboardWidgetsTests
                                                                 { "value": 2, "operator": "NEQ", "color": "red", "label": null }
                                                               ]
                                                             },
-                                                            "minVersion": 2
+                                                            "revision": 3,
+                                                            "invalid": false,
+                                                            "definition": { "schemaVersion": 1, "kind": "chart" }
                                                           }
                                                           """);
 
@@ -189,7 +190,9 @@ public class LangfuseClientDashboardWidgetsTests
         threshold.Operator.ShouldBe(DashboardWidgetThresholdOperator.Neq);
         threshold.Value.ShouldBe(2);
         threshold.Label.ShouldBeNull();
-        result.MinVersion.ShouldBe(2);
+        result.Revision.ShouldBe(3);
+        result.Invalid.ShouldBe(false);
+        result.Definition.ShouldNotBeNull().GetProperty("schemaVersion").GetInt32().ShouldBe(1);
     }
 
     private class TestHttpMessageHandler : HttpMessageHandler

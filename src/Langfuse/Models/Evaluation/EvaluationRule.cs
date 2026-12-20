@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 namespace zborek.Langfuse.Models.Evaluation;
 
 /// <summary>
-///     Live evaluation rule for incoming observations. A rule determines which evaluators should be used,
-///     which observations should trigger scoring, how often scoring should run, and which observation fields
+///     Live evaluation rule for incoming observations, or traces for trace rules. A rule determines which evaluators
+///     should be used, which observations (or traces) should trigger scoring, how often scoring should run, and which observation fields
 ///     should populate prompt variables.
 /// </summary>
 public class EvaluationRule
@@ -42,7 +42,8 @@ public class EvaluationRule
     public required bool Enabled { get; init; }
 
     /// <summary>
-    ///     Fraction of matching observations that should be evaluated, between 0 and 1. 1 evaluates every match.
+    ///     Fraction of matching observations, or traces for trace rules, that should be evaluated,
+    ///     between 0 and 1. 1 evaluates every match.
     /// </summary>
     [JsonPropertyName("sampling")]
     public required double Sampling { get; init; }

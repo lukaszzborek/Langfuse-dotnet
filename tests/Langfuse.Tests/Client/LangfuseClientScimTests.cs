@@ -33,6 +33,38 @@ public class LangfuseClientScimTests
     }
 
     [Fact]
+    public async Task GetSchemasAsync_MapsResourceAttributes()
+    {
+        _httpHandler.SetupJsonResponse(HttpStatusCode.OK, @"{
+            ""schemas"": [""urn:ietf:params:scim:api:messages:2.0:ListResponse""], ""totalResults"": 1,
+            ""Resources"": [{ ""id"": ""urn:user"", ""name"": ""User"", ""description"": ""User account"",
+                ""attributes"": [{ ""name"": ""userName"", ""type"": ""string"", ""required"": true,
+                    ""subAttributes"": [{ ""name"": ""sub"", ""type"": ""string"" }] }],
+                ""meta"": { ""resourceType"": ""Schema"" } }] }");
+
+        var result = await _client.GetSchemasAsync(TestContext.Current.CancellationToken);
+
+        var attribute = result.Single().Attributes.ShouldHaveSingleItem();
+        attribute.Name.ShouldBe("userName");
+        attribute.Required.ShouldBeTrue();
+        attribute.SubAttributes!.Single().Name.ShouldBe("sub");
+    }
+
+    [Fact]
+    public async Task CreateUserAsync_PostsApplicationJson()
+    {
+        _httpHandler.SetupJsonResponse(HttpStatusCode.OK, @"{ ""id"": ""u-1"", ""userName"": ""a@b.com"" }");
+
+        var result = await _client.CreateUserAsync(
+            new CreateScimUserRequest { UserName = "a@b.com", Name = new ScimUserName { Formatted = "Ada" } },
+            TestContext.Current.CancellationToken);
+
+        result.Id.ShouldBe("u-1");
+        _httpHandler.LastRequest?.Method.ShouldBe(HttpMethod.Post);
+        _httpHandler.LastRequest?.Content?.Headers.ContentType?.MediaType.ShouldBe("application/json");
+    }
+
+    [Fact]
     public async Task ReplaceUserAsync_PutsMembership_ReturnsUser()
     {
         _httpHandler.SetupJsonResponse(HttpStatusCode.OK, @"{

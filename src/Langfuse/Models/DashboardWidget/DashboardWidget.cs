@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace zborek.Langfuse.Models.DashboardWidget;
@@ -77,8 +78,21 @@ public class DashboardWidget
     public required DashboardWidgetChartConfig ChartConfig { get; init; }
 
     /// <summary>
-    ///     Minimum widget version.
+    ///     Optimistic edit revision. Classic widgets begin at zero.
     /// </summary>
-    [JsonPropertyName("minVersion")]
-    public required int MinVersion { get; init; }
+    [JsonPropertyName("revision")]
+    public int? Revision { get; init; }
+
+    /// <summary>
+    ///     Read-only widget content (multi-query chart or markdown widget) as raw JSON. The
+    ///     <c>schemaVersion</c> field identifies the complete widget definition contract.
+    /// </summary>
+    [JsonPropertyName("definition")]
+    public JsonElement? Definition { get; init; }
+
+    /// <summary>
+    ///     Always <c>false</c> for widgets this server can interpret.
+    /// </summary>
+    [JsonPropertyName("invalid")]
+    public bool? Invalid { get; init; }
 }
