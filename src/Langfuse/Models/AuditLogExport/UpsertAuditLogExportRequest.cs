@@ -55,7 +55,9 @@ public class UpsertAuditLogExportRequest
 
     /// <summary>
     ///     Secret access key, or the service account JSON key for GOOGLE_CLOUD_STORAGE. Encrypted when stored. Kept on
-    ///     update when omitted, unless the type changes between GOOGLE_CLOUD_STORAGE and another type.
+    ///     update when omitted, unless the type changes between GOOGLE_CLOUD_STORAGE and another type. Self-hosted
+    ///     GOOGLE_CLOUD_STORAGE can pass __GCS_DEFAULT_CREDENTIALS__ to use Application Default Credentials if the bucket
+    ///     is listed in LANGFUSE_BLOB_STORAGE_GCS_ALLOWED_BUCKETS; not available on Langfuse Cloud.
     /// </summary>
     [JsonPropertyName("secretAccessKey")]
     public string? SecretAccessKey { get; init; }
@@ -97,7 +99,8 @@ public class UpsertAuditLogExportRequest
     public required BlobStorageExportMode ExportMode { get; init; }
 
     /// <summary>
-    ///     Start date for exports. Required when ExportMode is FROM_CUSTOM_DATE; must not be in the future.
+    ///     Start date for exports. Required when ExportMode is FROM_CUSTOM_DATE; must not be in the future. Must be UTC
+    ///     (DateTimeKind.Utc).
     /// </summary>
     [JsonPropertyName("exportStartDate")]
     public DateTime? ExportStartDate { get; init; }
