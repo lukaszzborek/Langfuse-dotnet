@@ -159,6 +159,18 @@ CreateBlobStorageIntegrationAsync(CreateBlobStorageIntegrationRequest) → BlobS
 DeleteBlobStorageIntegrationAsync(id) → BlobStorageIntegrationDeletionResponse
 ```
 
+## Audit Log Export
+
+Needs an organization API key:
+
+```
+GetAuditLogExportAsync() → AuditLogExportResponse
+UpsertAuditLogExportAsync(UpsertAuditLogExportRequest) → AuditLogExportResponse
+DeleteAuditLogExportAsync() → BlobStorageIntegrationDeletionResponse
+```
+
+Get and delete throw `LangfuseApiException` (404) when the organization has no export.
+
 ## LLM Connections
 
 ```

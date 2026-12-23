@@ -619,6 +619,60 @@ CreateBlobStorageIntegrationRequest
 
 ---
 
+## Audit Log Export Types
+
+```
+AuditLogExportResponse
+  Id: string
+  OrgId: string
+  Type: BlobStorageIntegrationType
+  BucketName: string
+  Endpoint: string?
+  Region: string
+  Prefix: string
+  AuthType: BlobStorageIntegrationAuthType   // AccessKeys or RoleArn
+  AccessKeyId: string?
+  RoleArn: string?
+  ExternalId: string?        // Required in the role trust policy (sts:ExternalId)
+  CrossAccountRoleArn: string?
+  ExportFrequency: BlobStorageExportFrequency
+  Enabled: bool
+  ForcePathStyle: bool
+  FileType: BlobStorageIntegrationFileType
+  ExportMode: BlobStorageExportMode
+  ExportStartDate: DateTime?
+  Compressed: bool
+  ExportFieldGroups: AuditLogExportFieldGroup[]   // AuditSnapshots, AuditQueryDetails
+  SyncStatus: BlobStorageSyncStatus
+  NextSyncAt: DateTime?
+  LastSyncAt: DateTime?      // Null if the export has never run
+  LastError: string?
+  LastErrorAt: DateTime?
+  CreatedAt: DateTime
+  UpdatedAt: DateTime
+
+UpsertAuditLogExportRequest
+  Type: BlobStorageIntegrationType  // (required)
+  BucketName: string         // (required)
+  Region: string             // (required)
+  AuthType: BlobStorageIntegrationAuthType?
+  RoleArn: string?
+  AccessKeyId: string?
+  SecretAccessKey: string?
+  Endpoint: string?
+  Prefix: string?
+  ExportFrequency: BlobStorageExportFrequency  // (required)
+  Enabled: bool              // (required)
+  ForcePathStyle: bool       // (required)
+  FileType: BlobStorageIntegrationFileType     // (required)
+  ExportMode: BlobStorageExportMode            // (required)
+  ExportStartDate: DateTime?
+  Compressed: bool?
+  ExportFieldGroups: AuditLogExportFieldGroup[]?   // Omit on create for all groups
+```
+
+---
+
 ## Health Types
 
 ```

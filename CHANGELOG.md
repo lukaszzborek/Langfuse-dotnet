@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `DashboardWidgetView.Traces` for legacy widgets in responses.
 - `DashboardWidget.Revision`, `DashboardWidget.Definition` and `DashboardWidget.Invalid`.
 - `PublicApiErrorDetails.Field`, `Column`, `InvalidValues`, `AllowedValues` and `Value`.
+- Audit log export (organization-scoped API key): `GetAuditLogExportAsync`, `UpsertAuditLogExportAsync` and `DeleteAuditLogExportAsync`, with `UpsertAuditLogExportRequest`, `AuditLogExportResponse` and `AuditLogExportFieldGroup`.
+- `DashboardWidgetChartConfig.YScale` with `DashboardWidgetYScale` (`Linear`, `Log`).
 - `GetPromptAsync(..., resolve)`; pass `false` to get the raw prompt with dependency tags intact.
 
 ### Fixed
