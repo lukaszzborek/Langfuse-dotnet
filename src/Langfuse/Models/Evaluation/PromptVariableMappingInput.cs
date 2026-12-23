@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace zborek.Langfuse.Models.Evaluation;
 
 /// <summary>
-///     Connects one prompt variable to data from an observation or experiment. Manual mappings are used for
+///     Connects one prompt variable to data from an observation or trace. Manual mappings are used for
 ///     LLM-as-a-judge evaluators; code evaluators use a fixed runtime mapping managed by Langfuse.
 /// </summary>
 /// <remarks>
@@ -28,8 +28,9 @@ public class PromptVariableMappingInput
 
     /// <summary>
     ///     Optional JSONPath selector applied to the selected source before it is passed to the prompt. Must
-    ///     start with <c>$</c> and be a valid JSONPath expression. Most useful with <see cref="Source" /> =
-    ///     <see cref="PromptVariableMappingSource.Metadata" />.
+    ///     start with <c>$</c> and be a valid JSONPath expression. Negative indices such as <c>$[-1]</c> are
+    ///     rejected; use a slice such as <c>$[-1:]</c>. Most useful with <see cref="Source" /> =
+    ///     <see cref="PromptVariableMappingSource.Metadata" /> or <see cref="PromptVariableMappingSource.Threads" />.
     /// </summary>
     [JsonPropertyName("jsonPath")]
     public string? JsonPath { get; init; }

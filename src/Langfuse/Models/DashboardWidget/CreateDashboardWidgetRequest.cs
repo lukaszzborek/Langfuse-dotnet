@@ -21,7 +21,8 @@ public class CreateDashboardWidgetRequest
     ///     Widget description.
     /// </summary>
     [JsonPropertyName("description")]
-    public required string Description { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Description { get; init; }
 
     /// <summary>
     ///     Data view the widget is built on. The legacy traces view is not supported by this unstable API.
@@ -57,12 +58,6 @@ public class CreateDashboardWidgetRequest
     ///     Chart-specific configuration. Its type must match <see cref="ChartType" />.
     /// </summary>
     [JsonPropertyName("chartConfig")]
-    public required DashboardWidgetChartConfig ChartConfig { get; init; }
-
-    /// <summary>
-    ///     Minimum widget version. Defaults to 2; values below 2 are rejected.
-    /// </summary>
-    [JsonPropertyName("minVersion")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public int? MinVersion { get; init; }
+    public DashboardWidgetChartConfig? ChartConfig { get; init; }
 }

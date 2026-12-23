@@ -24,12 +24,13 @@ public class LangfuseClientEvaluationRulesTests
         _client = new LangfuseClient(httpClient, logger);
     }
 
-    private static EvaluationRule SampleRule(string id = "rule-1")
+    private static EvaluationRule SampleRule(string id = "rule-1", string? target = null)
     {
         return new EvaluationRule
         {
             Id = id,
             Name = "My rule",
+            Target = target,
             Enabled = true,
             Sampling = 1.0,
             Filter = Array.Empty<EvaluationRuleReadFilter>(),
@@ -91,13 +92,48 @@ public class LangfuseClientEvaluationRulesTests
             Meta = new CursorMeta { Cursor = "next" }
         });
 
-        var result = await _client.GetEvaluationRulesAsync(20, "cur", TestContext.Current.CancellationToken);
+        var result = await _client.GetEvaluationRulesAsync(20, "cur",
+            cancellationToken: TestContext.Current.CancellationToken);
 
         result.Data.Length.ShouldBe(1);
         result.Meta.Cursor.ShouldBe("next");
         _httpHandler.LastRequest?.Method.ShouldBe(HttpMethod.Get);
         _httpHandler.LastRequest?.RequestUri?.PathAndQuery
             .ShouldBe("/api/public/v2/evaluation-rules?limit=20&cursor=cur");
+    }
+
+    [Theory]
+    [InlineData(null, "/api/public/v2/evaluation-rules?target=legacy_trace")]
+    [InlineData(5, "/api/public/v2/evaluation-rules?limit=5&target=legacy_trace")]
+    public async Task GetEvaluationRulesAsync_WithTarget_AddsTargetQuery(int? limit, string expected)
+    {
+        _httpHandler.SetupResponse(HttpStatusCode.OK, new EvaluationRulesPage
+        {
+            Data = new[] { SampleRule(target: "legacy_trace") },
+            Meta = new CursorMeta()
+        });
+
+        var result = await _client.GetEvaluationRulesAsync(limit, target: "legacy_trace",
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        _httpHandler.LastRequest?.RequestUri?.PathAndQuery.ShouldBe(expected);
+        result.Data.Single().Target.ShouldBe("legacy_trace");
+    }
+
+    [Fact]
+    public async Task CreateEvaluationRuleAsync_TraceTarget_SerializesLowercase()
+    {
+        _httpHandler.SetupResponse(HttpStatusCode.OK, SampleRule());
+
+        await _client.CreateEvaluationRuleAsync(new CreateEvaluationRuleRequest
+        {
+            Name = "Trace rule",
+            Enabled = false,
+            Target = EvaluationRuleTarget.Trace,
+            EvaluatorAssignments = []
+        }, TestContext.Current.CancellationToken);
+
+        (await _httpHandler.GetLastRequestBodyAsync()).ShouldNotBeNull().ShouldContain("\"target\":\"trace\"");
     }
 
     [Fact]

@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 namespace zborek.Langfuse.Models.Evaluation;
 
 /// <summary>
-///     Live evaluation rule for incoming observations. A rule determines which evaluators should be used,
-///     which observations should trigger scoring, how often scoring should run, and which observation fields
+///     Live evaluation rule for incoming observations, or traces for trace rules. A rule determines which evaluators
+///     should be used, which observations (or traces) should trigger scoring, how often scoring should run, and which observation fields
 ///     should populate prompt variables.
 /// </summary>
 public class EvaluationRule
@@ -22,6 +22,14 @@ public class EvaluationRule
     public required string Name { get; init; }
 
     /// <summary>
+    ///     What the rule evaluates: <c>observation</c>, <c>trace</c>, <c>legacy_trace</c> or <c>legacy_dataset</c>.
+    ///     Legacy rules are read-only apart from deactivation and deletion.
+    /// </summary>
+    /// <remarks>A string, not <see cref="EvaluationRuleTarget" />, because responses also carry the legacy values.</remarks>
+    [JsonPropertyName("target")]
+    public string? Target { get; init; }
+
+    /// <summary>
     ///     User who created this rule, or null when no user can be resolved.
     /// </summary>
     [JsonPropertyName("createdBy")]
@@ -34,7 +42,8 @@ public class EvaluationRule
     public required bool Enabled { get; init; }
 
     /// <summary>
-    ///     Fraction of matching observations that should be evaluated, between 0 and 1. 1 evaluates every match.
+    ///     Fraction of matching observations, or traces for trace rules, that should be evaluated,
+    ///     between 0 and 1. 1 evaluates every match.
     /// </summary>
     [JsonPropertyName("sampling")]
     public required double Sampling { get; init; }

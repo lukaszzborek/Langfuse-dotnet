@@ -26,6 +26,19 @@ public class ScimUser
     public string UserName { get; set; } = string.Empty;
 
     /// <summary>
+    ///     Display name of the user.
+    /// </summary>
+    [JsonPropertyName("displayName")]
+    public string? DisplayName { get; set; }
+
+    /// <summary>
+    ///     Always true for a returned organization member. False only in the response to a request that deactivated
+    ///     the user.
+    /// </summary>
+    [JsonPropertyName("active")]
+    public bool Active { get; set; }
+
+    /// <summary>
     ///     User's name information.
     /// </summary>
     [JsonPropertyName("name")]

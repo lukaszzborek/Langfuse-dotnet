@@ -23,9 +23,11 @@ internal partial class LangfuseClient
     public async Task<EvaluationRulesPage> GetEvaluationRulesAsync(
         int? limit = null,
         string? cursor = null,
+        string? target = null,
         CancellationToken cancellationToken = default)
     {
-        var query = QueryStringHelper.BuildCursorLimitQuery(limit, cursor);
+        var query = QueryStringHelper.BuildCursorLimitQuery(limit, cursor, target);
+
         return await GetAsync<EvaluationRulesPage>($"/api/public/v2/evaluation-rules{query}",
             "Get Evaluation Rules", cancellationToken);
     }

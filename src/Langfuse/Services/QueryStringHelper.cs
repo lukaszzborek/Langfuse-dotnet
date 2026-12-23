@@ -45,12 +45,14 @@ internal static class QueryStringHelper
     /// </summary>
     /// <param name="limit">Optional maximum number of items per page</param>
     /// <param name="cursor">Optional opaque cursor returned by the previous page</param>
-    /// <returns>Query string starting with '?', or an empty string when both are null</returns>
-    public static string BuildCursorLimitQuery(int? limit, string? cursor)
+    /// <param name="target">Optional target filter</param>
+    /// <returns>Query string starting with '?', or an empty string when all are null</returns>
+    public static string BuildCursorLimitQuery(int? limit, string? cursor, string? target = null)
     {
         var parameters = new List<string>();
         AddParameter(parameters, "limit", limit);
         AddParameter(parameters, "cursor", cursor);
+        AddParameter(parameters, "target", target);
         return parameters.Count > 0 ? "?" + string.Join("&", parameters) : string.Empty;
     }
 
@@ -60,13 +62,16 @@ internal static class QueryStringHelper
     /// <param name="version">Optional version number</param>
     /// <param name="label">Optional label</param>
     /// <param name="includeContent">Optional flag to include file content</param>
+    /// <param name="resolve">Optional flag to resolve prompt dependencies</param>
     /// <returns>Query string starting with '?', or an empty string when all are null</returns>
-    public static string BuildVersionLabelQuery(int? version, string? label, bool? includeContent = null)
+    public static string BuildVersionLabelQuery(int? version, string? label, bool? includeContent = null,
+        bool? resolve = null)
     {
         var parameters = new List<string>();
         AddParameter(parameters, "version", version);
         AddParameter(parameters, "label", label);
         AddParameter(parameters, "includeContent", includeContent);
+        AddParameter(parameters, "resolve", resolve);
         return parameters.Count > 0 ? "?" + string.Join("&", parameters) : string.Empty;
     }
 
@@ -196,6 +201,7 @@ internal static class QueryStringHelper
 
         AddParameter(parameters, "page", request.Page);
         AddParameter(parameters, "limit", request.Limit);
+        AddParameter(parameters, "scope", request.Scope?.ToString().ToUpperInvariant());
 
         return parameters.Count > 0 ? "?" + string.Join("&", parameters) : string.Empty;
     }

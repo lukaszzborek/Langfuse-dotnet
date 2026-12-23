@@ -24,5 +24,8 @@ public enum EvaluationRuleStringFilterOperator
     [EnumMember(Value = "starts with")] StartsWith,
 
     /// <summary>Suffix match.</summary>
-    [EnumMember(Value = "ends with")] EndsWith
+    [EnumMember(Value = "ends with")] EndsWith,
+
+    /// <summary>The value is present and not empty.</summary>
+    [EnumMember(Value = "is not empty")] IsNotEmpty
 }

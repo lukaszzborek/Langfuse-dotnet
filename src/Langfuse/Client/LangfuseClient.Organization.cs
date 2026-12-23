@@ -4,9 +4,15 @@ namespace zborek.Langfuse.Client;
 
 internal partial class LangfuseClient
 {
-    public async Task<MembershipsResponse> GetMembershipsAsync(CancellationToken cancellationToken = default)
+    public async Task<MembershipsResponse> GetMembershipsAsync(string? email = null,
+        CancellationToken cancellationToken = default)
     {
-        const string endpoint = "/api/public/organizations/memberships";
+        var endpoint = "/api/public/organizations/memberships";
+        if (!string.IsNullOrEmpty(email))
+        {
+            endpoint += $"?email={Uri.EscapeDataString(email)}";
+        }
+
         return await GetAsync<MembershipsResponse>(endpoint, "Get Organization Memberships", cancellationToken);
     }
 

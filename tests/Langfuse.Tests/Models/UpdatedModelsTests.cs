@@ -1,10 +1,12 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Shouldly;
+using zborek.Langfuse.Models.BlobStorageIntegration;
+using zborek.Langfuse.Models.DashboardWidget;
 using zborek.Langfuse.Models.LlmConnection;
-using zborek.Langfuse.Models.Media;
 using zborek.Langfuse.Models.Organization;
 using zborek.Langfuse.Models.Project;
+using zborek.Langfuse.Models.Score;
 
 namespace zborek.Langfuse.Tests.Models;
 
@@ -174,69 +176,30 @@ public class UpdatedModelsTests
 
     #endregion
 
-    #region MediaContentType New Values Tests
+    #region Enum Wire Value Tests
 
     [Theory]
-    [InlineData(MediaContentType.ImageAvif, "IMAGEAVIF")]
-    [InlineData(MediaContentType.ImageHeic, "IMAGEHEIC")]
-    [InlineData(MediaContentType.AudioOpus, "AUDIOOPUS")]
-    [InlineData(MediaContentType.AudioWebm, "AUDIOWEBM")]
-    [InlineData(MediaContentType.VideoOgg, "VIDEOOGG")]
-    [InlineData(MediaContentType.VideoMpeg, "VIDEOMPEG")]
-    [InlineData(MediaContentType.VideoQuicktime, "VIDEOQUICKTIME")]
-    [InlineData(MediaContentType.VideoXMsvideo, "VIDEOXMSVIDEO")]
-    [InlineData(MediaContentType.VideoXMatroska, "VIDEOXMATROSKA")]
-    [InlineData(MediaContentType.TextMarkdown, "TEXTMARKDOWN")]
-    [InlineData(MediaContentType.TextXPython, "TEXTXPYTHON")]
-    [InlineData(MediaContentType.ApplicationJavascript, "APPLICATIONJAVASCRIPT")]
-    [InlineData(MediaContentType.TextXTypescript, "TEXTXTYPESCRIPT")]
-    [InlineData(MediaContentType.ApplicationXYaml, "APPLICATIONXYAML")]
-    [InlineData(MediaContentType.ApplicationVndOpenxmlformatsOfficedocumentSpreadsheetmlSheet,
-        "APPLICATIONVNDOPENXMLFORMATSOFFICEDOCUMENTSPREADSHEETMLSHEET")]
-    public void MediaContentType_NewValues_Should_Serialize_Correctly(MediaContentType value, string expected)
+    [InlineData(BlobStorageExportFrequency.Every20Minutes, "every_20_minutes")]
+    [InlineData(BlobStorageExportFrequency.Hourly, "hourly")]
+    [InlineData(BlobStorageExportFrequency.Daily, "daily")]
+    [InlineData(BlobStorageExportFrequency.Weekly, "weekly")]
+    public void BlobStorageExportFrequency_RoundTripsWireValue(BlobStorageExportFrequency value, string wire)
     {
-        // Arrange
-        var testObject = new { ContentType = value };
-
-        // Act
-        var json = JsonSerializer.Serialize(testObject);
-
-        // Assert - The enum value is serialized to uppercase string
-        json.ShouldContain($"\"{expected}\"");
+        JsonSerializer.Serialize(value, JsonOptions).ShouldBe($"\"{wire}\"");
+        JsonSerializer.Deserialize<BlobStorageExportFrequency>($"\"{wire}\"", JsonOptions).ShouldBe(value);
     }
 
-    [Theory]
-    [InlineData("IMAGEAVIF", MediaContentType.ImageAvif)]
-    [InlineData("ImageAvif", MediaContentType.ImageAvif)]
-    [InlineData("imageavif", MediaContentType.ImageAvif)]
-    [InlineData("IMAGEHEIC", MediaContentType.ImageHeic)]
-    [InlineData("AUDIOOPUS", MediaContentType.AudioOpus)]
-    [InlineData("AUDIOWEBM", MediaContentType.AudioWebm)]
-    [InlineData("VIDEOOGG", MediaContentType.VideoOgg)]
-    [InlineData("VIDEOMPEG", MediaContentType.VideoMpeg)]
-    [InlineData("TEXTMARKDOWN", MediaContentType.TextMarkdown)]
-    [InlineData("TEXTXPYTHON", MediaContentType.TextXPython)]
-    [InlineData("APPLICATIONJAVASCRIPT", MediaContentType.ApplicationJavascript)]
-    public void MediaContentType_NewValues_Should_Deserialize_Correctly(string jsonValue, MediaContentType expected)
+    [Fact]
+    public void ScoreDataTypes_SupportText()
     {
-        // Arrange
-        var json = $"{{\"ContentType\":\"{jsonValue}\"}}";
-
-        // Act
-        var result = JsonSerializer.Deserialize<TestMediaContentType>(json);
-
-        // Assert
-        result.ShouldNotBeNull();
-        result.ContentType.ShouldBe(expected);
+        JsonSerializer.Serialize(ScoreDataType.Text, JsonOptions).ShouldBe("\"TEXT\"");
+        JsonSerializer.Deserialize<ScoreConfigDataType>("\"TEXT\"", JsonOptions).ShouldBe(ScoreConfigDataType.Text);
     }
 
-    #endregion
-
-    #region Test Classes
-
-    private class TestMediaContentType
+    [Fact]
+    public void DashboardWidgetView_ReadsLegacyTraces()
     {
-        public MediaContentType ContentType { get; set; }
+        JsonSerializer.Deserialize<DashboardWidgetView>("\"traces\"", JsonOptions).ShouldBe(DashboardWidgetView.Traces);
     }
 
     #endregion

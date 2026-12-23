@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `DashboardWidgetChartConfig.Thresholds` with `DashboardWidgetChartThreshold` and `DashboardWidgetThresholdOperator`.
+- `Role` on `ApiKeyResponse`, `ApiKeySummary`, `OrganizationApiKey` and `CreateApiKeyRequest`.
+- `ScimUser.DisplayName` and `ScimUser.Active`.
+- `GetMembershipsAsync` filters by `email`.
+- `ModelListRequest.Scope`.
+- `EvaluationRuleTarget`, `EvaluationRule.Target` and `CreateEvaluationRuleRequest.Target`.
+- `EvaluationRuleStringFilterOperator.IsNotEmpty` and `PromptVariableMappingSource.Threads`.
+- `Text` on `ScoreDataType` and `ScoreConfigDataType`; text score configs and scores no longer fail to read or create.
+- `BlobStorageExportFrequency.Every20Minutes` (`every_20_minutes`).
+- `DashboardWidgetView.Traces` for legacy widgets in responses.
+- `DashboardWidget.Revision`, `DashboardWidget.Definition` and `DashboardWidget.Invalid`.
+- `PublicApiErrorDetails.Field`, `Column`, `InvalidValues`, `AllowedValues` and `Value`.
+- `GetPromptAsync(..., resolve)`; pass `false` to get the raw prompt with dependency tags intact.
+
+### Fixed
+
+- `GetSchemasAsync` returns the attributes of each schema instead of an empty list.
+- `CreateUserAsync` sends `application/json` as the spec declares, instead of `application/scim+json`.
+
+### Changed
+
+- **Breaking:** `GetPromptAsync(promptName, version, label, resolve, cancellationToken)` takes `resolve` before `cancellationToken`.
+- **Breaking:** `DashboardWidget.MinVersion` and `CreateDashboardWidgetRequest.MinVersion` are removed; the spec has no `minVersion`.
+- **Breaking:** `CreateDashboardWidgetRequest.Description` and `ChartConfig` are optional (`string?`, `DashboardWidgetChartConfig?`) as in the spec.
+- **Breaking:** `BlobStorageExportFrequency` has a new member `Every20Minutes` placed first, so the numeric values of `Hourly`, `Daily` and `Weekly` shift by one.
+- **Breaking:** `ScoreDataType.Correction` and the new `Text` members change the numeric value of `Correction`.
+- **Breaking:** the unused `MediaContentType` enum is removed.
+- **Breaking:** `GetEvaluationRulesAsync(limit, cursor, target, cancellationToken)` takes `target` before `cancellationToken`.
+- **Breaking:** `GetMembershipsAsync(email, cancellationToken)` takes `email` before `cancellationToken`.
+- **Breaking:** `ReplaceUserAsync` returns `ScimUser` and `PatchUserAsync` returns `ScimUser?`; `ScimUserSummary` is removed.
+
 ## [0.17.0] - 2026-12-03
 
 Tracing now follows the OpenTelemetry GenAI semantic conventions from [semantic-conventions-genai](https://github.com/open-telemetry/semantic-conventions-genai) v0.1.0, and the API client follows the Langfuse v4.92.0 OpenAPI spec. Some tag values change type or name; see **Changed**.

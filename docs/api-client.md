@@ -10,7 +10,7 @@
 ```
 GetPromptListV3Async(PromptListV3Request?) → PromptMetaListV3Response   // cursor pagination
 GetPromptListAsync(PromptListRequest?) → PromptMetaListResponse         // obsolete: v2 endpoint is deprecated
-GetPromptAsync(name, version?) → Prompt
+GetPromptAsync(name, version?, label?, resolve?) → Prompt
 UpdatePromptVersionAsync(name, version, UpdatePromptVersionRequest) → Prompt   // add or remove labels
 CreatePromptAsync(CreatePromptRequest) → Prompt
 UpdatePromptAsync(name, CreatePromptRequest) → Prompt
@@ -192,24 +192,26 @@ DeleteSkillVersionAsync(skillName, version) → DeleteSkillVersionResponse
 ## Organization
 
 ```
-GetOrganizationAsync() → Organization
 GetOrganizationProjectsAsync() → OrganizationProjectsResponse
-GetApiKeysAsync() → OrganizationApiKeysResponse
-CreateApiKeyAsync(CreateApiKeyRequest) → ApiKeyResponse
-DeleteApiKeyAsync(id) → ApiKeyDeletionResponse
-GetMembershipsAsync() → MembershipsResponse
-CreateMembershipAsync(CreateMembershipRequest) → MembershipResponse
-DeleteMembershipAsync(userId, DeleteMembershipRequest) → MembershipDeletionResponse
+GetOrganizationApiKeysAsync() → OrganizationApiKeysResponse
+GetMembershipsAsync(email?) → MembershipsResponse
+CreateOrUpdateMembershipAsync(CreateMembershipRequest) → MembershipResponse
+DeleteOrganizationMembershipAsync(DeleteMembershipRequest) → MembershipDeletionResponse
+GetProjectMembershipsAsync(projectId) → MembershipsResponse
+CreateOrUpdateOrganizationProjectMembershipAsync(projectId, CreateMembershipRequest) → MembershipResponse
+DeleteProjectMembershipAsync(projectId, DeleteMembershipRequest) → MembershipDeletionResponse
 ```
 
 ## Project
 
 ```
-GetProjectAsync() → Project
-GetProjectListAsync() → PaginatedProjects
+GetProjectsAsync() → PaginatedProjects
 CreateProjectAsync(CreateProjectRequest) → Project
-UpdateProjectAsync(id, UpdateProjectRequest) → Project
-DeleteProjectAsync(id) → ProjectDeletionResponse
+UpdateProjectAsync(projectId, UpdateProjectRequest) → Project
+DeleteProjectAsync(projectId) → ProjectDeletionResponse
+GetApiKeysAsync(projectId) → ApiKeyList
+CreateApiKeyAsync(projectId, CreateApiKeyRequest) → ApiKeyResponse
+DeleteApiKeyAsync(projectId, apiKeyId) → ApiKeyDeletionResponse
 ```
 
 ## SCIM (User Provisioning)
@@ -221,8 +223,8 @@ GetResourceTypesAsync() → List<ScimResourceType>
 GetUsersAsync(filter?, startIndex?, count?) → PaginatedScimUsers
 CreateUserAsync(CreateScimUserRequest) → ScimUser
 GetUserAsync(userId) → ScimUser
-ReplaceUserAsync(userId, ReplaceScimUserRequest) → ScimUserSummary
-PatchUserAsync(userId, ScimPatchRequest) → ScimUser
+ReplaceUserAsync(userId, ReplaceScimUserRequest) → ScimUser
+PatchUserAsync(userId, ScimPatchRequest) → ScimUser?   // null when the user was removed (204)
 DeleteUserAsync(userId)
 GetGroupsAsync(filter?, startIndex?, count?, excludedAttributes?) → PaginatedScimGroups
 CreateGroupAsync(ScimGroupRequest) → ScimGroup

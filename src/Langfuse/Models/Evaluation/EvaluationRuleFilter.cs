@@ -4,7 +4,7 @@ using zborek.Langfuse.Converters;
 namespace zborek.Langfuse.Models.Evaluation;
 
 /// <summary>
-///     One filter condition used to decide whether a live-ingested observation should be evaluated, for
+///     One filter condition used to decide whether a live-ingested observation or trace should be evaluated, for
 ///     creating or updating an evaluation rule. All filters of a rule must be satisfied. Each column accepts
 ///     exactly one filter type. When rules are read back, filters come as the untyped
 ///     <see cref="EvaluationRuleReadFilter" />.
@@ -21,7 +21,10 @@ namespace zborek.Langfuse.Models.Evaluation;
 ///             (<see cref="StringOptionsEvaluationRuleFilter" />; dataset ids, not names)
 ///         </item>
 ///         <item><c>level</c> (<see cref="StringOptionsEvaluationRuleFilter" />: DEBUG, DEFAULT, WARNING, ERROR)</item>
-///         <item><c>version</c>, <c>userId</c>, <c>sessionId</c> (<see cref="StringEvaluationRuleFilter" />)</item>
+///         <item>
+///             <c>version</c>, <c>release</c>, <c>userId</c>, <c>sessionId</c>, <c>statusMessage</c>,
+///             <c>providedModelName</c>, <c>promptName</c> (<see cref="StringEvaluationRuleFilter" />)
+///         </item>
 ///         <item><c>tags</c>, <c>calledToolNames</c> (<see cref="ArrayOptionsEvaluationRuleFilter" />)</item>
 ///         <item><c>metadata</c> (<see cref="StringObjectEvaluationRuleFilter" />, requires <c>Key</c>)</item>
 ///         <item><c>isRootObservation</c>, <c>isExperimentItemRootSpan</c> (<see cref="BooleanEvaluationRuleFilter" />)</item>
@@ -29,8 +32,17 @@ namespace zborek.Langfuse.Models.Evaluation;
 ///         <item><c>toolCalls</c> (<see cref="NumberEvaluationRuleFilter" />: number of tool calls on the observation)</item>
 ///     </list>
 ///     <para>
-///         Experiment scope is expressed with filters: <c>isExperimentItemRootSpan = true</c> limits execution to
-///         experiment item roots and <c>datasetId</c> limits it to experiments for the selected datasets.
+///         On observation rules, experiment scope is expressed with filters: <c>isExperimentItemRootSpan = true</c>
+///         limits execution to experiment item roots and <c>datasetId</c> limits it to experiments for the selected
+///         datasets.
+///     </para>
+///     <para>
+///         Trace rules (<see cref="EvaluationRuleTarget.Trace" />) evaluate a whole trace when one of its observations
+///         satisfies every filter. They accept only <c>traceName</c>, <c>userId</c>, <c>sessionId</c>, <c>tags</c>,
+///         <c>metadata</c>, <c>name</c>, <c>type</c>, <c>environment</c>, <c>version</c>, <c>release</c>,
+///         <c>level</c>, <c>statusMessage</c>, <c>providedModelName</c>, <c>promptName</c> and
+///         <c>isRootObservation</c>. Other columns and the negated operators <c>does not contain</c>,
+///         <c>none of</c>, <c>is not set</c> and <c>&lt;&gt;</c> are rejected with 400.
 ///     </para>
 /// </remarks>
 [JsonConverter(typeof(EvaluationRuleFilterConverter))]

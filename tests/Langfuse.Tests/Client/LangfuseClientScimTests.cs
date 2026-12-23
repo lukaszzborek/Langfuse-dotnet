@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using NSubstitute;
 using Shouldly;
 using zborek.Langfuse.Client;
+using zborek.Langfuse.Models.Core;
 using zborek.Langfuse.Models.Scim;
 
 namespace zborek.Langfuse.Tests.Client;
@@ -32,16 +33,53 @@ public class LangfuseClientScimTests
     }
 
     [Fact]
-    public async Task ReplaceUserAsync_PutsMembership_ReturnsSummary()
+    public async Task GetSchemasAsync_MapsResourceAttributes()
+    {
+        _httpHandler.SetupJsonResponse(HttpStatusCode.OK, @"{
+            ""schemas"": [""urn:ietf:params:scim:api:messages:2.0:ListResponse""], ""totalResults"": 1,
+            ""Resources"": [{ ""id"": ""urn:user"", ""name"": ""User"", ""description"": ""User account"",
+                ""attributes"": [{ ""name"": ""userName"", ""type"": ""string"", ""required"": true,
+                    ""subAttributes"": [{ ""name"": ""sub"", ""type"": ""string"" }] }],
+                ""meta"": { ""resourceType"": ""Schema"" } }] }");
+
+        var result = await _client.GetSchemasAsync(TestContext.Current.CancellationToken);
+
+        var attribute = result.Single().Attributes.ShouldHaveSingleItem();
+        attribute.Name.ShouldBe("userName");
+        attribute.Required.ShouldBeTrue();
+        attribute.SubAttributes!.Single().Name.ShouldBe("sub");
+    }
+
+    [Fact]
+    public async Task CreateUserAsync_PostsApplicationJson()
+    {
+        _httpHandler.SetupJsonResponse(HttpStatusCode.OK, @"{ ""id"": ""u-1"", ""userName"": ""a@b.com"" }");
+
+        var result = await _client.CreateUserAsync(
+            new CreateScimUserRequest { UserName = "a@b.com", Name = new ScimUserName { Formatted = "Ada" } },
+            TestContext.Current.CancellationToken);
+
+        result.Id.ShouldBe("u-1");
+        _httpHandler.LastRequest?.Method.ShouldBe(HttpMethod.Post);
+        _httpHandler.LastRequest?.Content?.Headers.ContentType?.MediaType.ShouldBe("application/json");
+    }
+
+    [Fact]
+    public async Task ReplaceUserAsync_PutsMembership_ReturnsUser()
     {
         _httpHandler.SetupJsonResponse(HttpStatusCode.OK, @"{
             ""schemas"": [""urn:ietf:params:scim:schemas:core:2.0:User""], ""id"": ""u-1"", ""userName"": ""a@b.com"",
+            ""displayName"": ""Ada"", ""active"": true, ""name"": { ""formatted"": ""Ada"" },
+            ""emails"": [{ ""primary"": true, ""value"": ""a@b.com"", ""type"": ""work"" }],
             ""meta"": { ""resourceType"": ""User"" } }");
 
         var result = await _client.ReplaceUserAsync("u-1",
             new ReplaceScimUserRequest { Active = true, Roles = ["MEMBER"] }, TestContext.Current.CancellationToken);
 
         result.UserName.ShouldBe("a@b.com");
+        result.DisplayName.ShouldBe("Ada");
+        result.Active.ShouldBeTrue();
+        result.Emails.Single().Value.ShouldBe("a@b.com");
         _httpHandler.LastRequest?.Method.ShouldBe(HttpMethod.Put);
         _httpHandler.LastRequest?.RequestUri?.AbsolutePath.ShouldBe("/api/public/scim/Users/u-1");
         using var json = JsonDocument.Parse((await _httpHandler.GetLastRequestBodyAsync())!);
@@ -69,6 +107,47 @@ public class LangfuseClientScimTests
         operation.GetProperty("op").GetString().ShouldBe("replace");
         operation.TryGetProperty("path", out _).ShouldBeFalse();
         operation.GetProperty("value").GetProperty("active").GetBoolean().ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task PatchUserAsync_NoContent_ReturnsNull()
+    {
+        _httpHandler.SetupJsonResponse(HttpStatusCode.NoContent, "");
+
+        var result = await _client.PatchUserAsync("u-1", new ScimPatchRequest
+        {
+            Operations = [new ScimPatchOperation { Op = "replace", Value = new { active = false } }]
+        }, TestContext.Current.CancellationToken);
+
+        result.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task PatchUserAsync_HttpClientTimeout_ThrowsRequestTimeout()
+    {
+        var httpClient = new HttpClient(new HangingHttpMessageHandler())
+        {
+            BaseAddress = new Uri("https://api.test.com/"),
+            Timeout = TimeSpan.FromMilliseconds(50)
+        };
+        var client = new LangfuseClient(httpClient, Substitute.For<ILogger<LangfuseClient>>());
+
+        var ex = await Should.ThrowAsync<LangfuseApiException>(async () =>
+            await client.PatchUserAsync("u-1", new ScimPatchRequest { Operations = [] }));
+
+        ex.StatusCode.ShouldBe((int)HttpStatusCode.RequestTimeout);
+    }
+
+    [Fact]
+    public async Task PatchUserAsync_Error_ThrowsLangfuseApiException()
+    {
+        _httpHandler.SetupJsonResponse(HttpStatusCode.NotFound, @"{ ""message"": ""not found"" }");
+
+        var ex = await Should.ThrowAsync<LangfuseApiException>(async () =>
+            await _client.PatchUserAsync("u-1", new ScimPatchRequest { Operations = [] },
+                TestContext.Current.CancellationToken));
+
+        ex.StatusCode.ShouldBe(404);
     }
 
     [Fact]
@@ -142,6 +221,16 @@ public class LangfuseClientScimTests
         await Should.ThrowAsync<ArgumentException>(async () => await _client.DeleteGroupAsync(id!));
         await Should.ThrowAsync<ArgumentException>(async () =>
             await _client.ReplaceUserAsync(id!, new ReplaceScimUserRequest()));
+    }
+
+    private class HangingHttpMessageHandler : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        }
     }
 
     private class TestHttpMessageHandler : HttpMessageHandler

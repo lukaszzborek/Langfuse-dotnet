@@ -37,4 +37,12 @@ public class CreateApiKeyRequest
     /// </summary>
     [JsonPropertyName("secretKey")]
     public string? SecretKey { get; set; }
+
+    /// <summary>
+    ///     Optional permission set: <c>ADMIN</c>, <c>MEMBER</c>, <c>VIEWER</c>, <c>APPLICATION</c> or
+    ///     <c>SCORES_INGEST</c>. Rejected unless role selection is enabled on the deployment. Null gives the default
+    ///     project API key permissions (<c>LEGACY_PROJECT_API_KEY</c>).
+    /// </summary>
+    [JsonPropertyName("role")]
+    public string? Role { get; set; }
 }

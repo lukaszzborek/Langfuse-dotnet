@@ -41,8 +41,7 @@ public class LangfuseClientDashboardWidgetsTests
             },
             Filters = Array.Empty<DashboardWidgetFilter>(),
             ChartType = DashboardWidgetChartType.LineTimeSeries,
-            ChartConfig = new DashboardWidgetChartConfig { Type = DashboardWidgetChartType.LineTimeSeries },
-            MinVersion = 2
+            ChartConfig = new DashboardWidgetChartConfig { Type = DashboardWidgetChartType.LineTimeSeries }
         };
     }
 
@@ -77,7 +76,17 @@ public class LangfuseClientDashboardWidgetsTests
                 {
                     Column = "value_p95",
                     Order = DashboardWidgetSortOrder.Desc
-                }
+                },
+                Thresholds =
+                [
+                    new DashboardWidgetChartThreshold
+                    {
+                        Value = 5.5,
+                        Operator = DashboardWidgetThresholdOperator.Gte,
+                        Color = "amber",
+                        Label = "warning"
+                    }
+                ]
             }
         };
     }
@@ -112,6 +121,7 @@ public class LangfuseClientDashboardWidgetsTests
         body.ShouldContain("\"agg\":\"p95\"");
         body.ShouldContain("\"order\":\"DESC\"");
         body.ShouldContain("\"row_limit\":10");
+        body.ShouldContain("\"thresholds\":[{\"value\":5.5,\"operator\":\"GTE\",\"color\":\"amber\",\"label\":\"warning\"}]");
         body.ShouldNotContain("minVersion");
     }
 
@@ -150,9 +160,14 @@ public class LangfuseClientDashboardWidgetsTests
                                                               "row_limit": 50,
                                                               "show_value_labels": true,
                                                               "bins": null,
-                                                              "defaultSort": null
+                                                              "defaultSort": null,
+                                                              "thresholds": [
+                                                                { "value": 2, "operator": "NEQ", "color": "red", "label": null }
+                                                              ]
                                                             },
-                                                            "minVersion": 2
+                                                            "revision": 3,
+                                                            "invalid": false,
+                                                            "definition": { "schemaVersion": 1, "kind": "chart" }
                                                           }
                                                           """);
 
@@ -171,7 +186,13 @@ public class LangfuseClientDashboardWidgetsTests
         result.ChartConfig.ShowValueLabels.ShouldBe(true);
         result.ChartConfig.Bins.ShouldBeNull();
         result.ChartConfig.DefaultSort.ShouldBeNull();
-        result.MinVersion.ShouldBe(2);
+        var threshold = result.ChartConfig.Thresholds.ShouldNotBeNull().ShouldHaveSingleItem();
+        threshold.Operator.ShouldBe(DashboardWidgetThresholdOperator.Neq);
+        threshold.Value.ShouldBe(2);
+        threshold.Label.ShouldBeNull();
+        result.Revision.ShouldBe(3);
+        result.Invalid.ShouldBe(false);
+        result.Definition.ShouldNotBeNull().GetProperty("schemaVersion").GetInt32().ShouldBe(1);
     }
 
     private class TestHttpMessageHandler : HttpMessageHandler

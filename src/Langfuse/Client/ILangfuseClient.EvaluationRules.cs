@@ -18,17 +18,22 @@ public partial interface ILangfuseClient
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    ///     Lists evaluation rules in newest-first creation order, including legacy trace and dataset rules so
-    ///     they can be inspected and migrated
+    ///     Lists evaluation rules in newest-first creation order, including legacy rules so they can be inspected
+    ///     and migrated
     /// </summary>
     /// <param name="limit">Optional maximum number of items. Defaults to 50, cannot exceed 100.</param>
     /// <param name="cursor">Optional opaque cursor returned by the previous page</param>
+    /// <param name="target">
+    ///     Optional filter by <see cref="EvaluationRule.Target" />: <c>observation</c>, <c>trace</c>,
+    ///     <c>legacy_trace</c> or <c>legacy_dataset</c>. Any other value is rejected with 400.
+    /// </param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Cursor-paginated page of evaluation rules</returns>
     /// <exception cref="LangfuseApiException">Thrown when an API error occurs</exception>
     Task<EvaluationRulesPage> GetEvaluationRulesAsync(
         int? limit = null,
         string? cursor = null,
+        string? target = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>

@@ -207,13 +207,13 @@ GetScoresV3Response
   Data: ScoreV3[]            // Scores (polymorphic on data type)
   Meta: GetScoresV3Meta      // Cursor pagination
 
-ScoreDataType (enum): Numeric, Boolean, Categorical, Correction
+ScoreDataType (enum): Numeric, Boolean, Categorical, Text, Correction
 ScoreSource (enum): Annotation, Api, Eval
 
 ScoreConfig
   Id: string                 // Config ID
   Name: string               // Config name
-  DataType: ScoreConfigDataType  // Numeric, Boolean, Categorical
+  DataType: ScoreConfigDataType  // Numeric, Boolean, Categorical, Text
   IsArchived: bool
   Description: string?
   MinValue: double?          // Min value (numeric)
@@ -507,6 +507,7 @@ ApiKeyResponse
   SecretKey: string           // Secret key (returned once on creation)
   DisplaySecretKey: string    // Masked secret key
   Note: string?
+  Role: string?               // Permission set, LEGACY_PROJECT_API_KEY if none was requested
 ```
 
 ---
@@ -541,11 +542,6 @@ ScimPatchRequest
 ReplaceScimUserRequest
   Active: bool?              // true adds to the organization, false removes
   Roles: List<string>?       // first entry used: OWNER, ADMIN, MEMBER, VIEWER, NONE, AI_GATEWAY
-
-ScimUserSummary              // PUT user response, without name and emails
-  Id: string
-  UserName: string
-  Meta: ScimMeta
 ```
 
 ---
