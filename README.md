@@ -301,6 +301,7 @@ public class MyService
 | **Metrics V2**                | Query project metrics                            |
 | **Annotation Queues**         | Manage annotation workflows                      |
 | **Blob Storage Integrations** | Configure external blob storage integrations     |
+| **Audit Log Export**          | Export organization audit logs to blob storage   |
 | **LLM Connections**           | Manage project and organization LLM connections  |
 | **Evaluators**                | LLM-as-a-judge, code, decision-model evaluators  |
 | **Evaluation Rules**          | Run evaluators on live observations (v2)         |

@@ -72,6 +72,7 @@ public class LangfuseClientDashboardWidgetsTests
             {
                 Type = DashboardWidgetChartType.PivotTable,
                 RowLimit = 10,
+                YScale = DashboardWidgetYScale.Log,
                 DefaultSort = new DashboardWidgetDefaultSort
                 {
                     Column = "value_p95",
@@ -121,6 +122,7 @@ public class LangfuseClientDashboardWidgetsTests
         body.ShouldContain("\"agg\":\"p95\"");
         body.ShouldContain("\"order\":\"DESC\"");
         body.ShouldContain("\"row_limit\":10");
+        body.ShouldContain("\"yScale\":\"log\"");
         body.ShouldContain("\"thresholds\":[{\"value\":5.5,\"operator\":\"GTE\",\"color\":\"amber\",\"label\":\"warning\"}]");
         body.ShouldNotContain("minVersion");
     }
@@ -161,6 +163,7 @@ public class LangfuseClientDashboardWidgetsTests
                                                               "show_value_labels": true,
                                                               "bins": null,
                                                               "defaultSort": null,
+                                                              "yScale": "linear",
                                                               "thresholds": [
                                                                 { "value": 2, "operator": "NEQ", "color": "red", "label": null }
                                                               ]
@@ -186,6 +189,7 @@ public class LangfuseClientDashboardWidgetsTests
         result.ChartConfig.ShowValueLabels.ShouldBe(true);
         result.ChartConfig.Bins.ShouldBeNull();
         result.ChartConfig.DefaultSort.ShouldBeNull();
+        result.ChartConfig.YScale.ShouldBe(DashboardWidgetYScale.Linear);
         var threshold = result.ChartConfig.Thresholds.ShouldNotBeNull().ShouldHaveSingleItem();
         threshold.Operator.ShouldBe(DashboardWidgetThresholdOperator.Neq);
         threshold.Value.ShouldBe(2);

@@ -28,7 +28,7 @@
 - [Scores](api-client.md#scores): CreateScoreAsync, CreateScoresAsync, GetScoresV3Async — evaluation scoring
 - [Observations](api-client.md#observations): GetObservationsV2Async — read traces, spans, generations, events
 - [Skills](api-client.md#skills): GetSkillAsync, CreateSkillVersionAsync — versioned agent skills
-- [All API Domains](api-client.md#annotation-queues): Comments, Models, Media, Metrics V2, AnnotationQueues, Organization, Project, SCIM, Health, BlobStorage, LlmConnections
+- [All API Domains](api-client.md#annotation-queues): Comments, Models, Media, Metrics V2, AnnotationQueues, Organization, Project, SCIM, Health, BlobStorage, AuditLogExport, LlmConnections
 
 ## API Types Reference
 - [Pagination](api-types.md#pagination): PaginatedResponse<T>, ApiMetadata
@@ -45,4 +45,5 @@
 - [Organization & Project](api-types.md#organization--project-types): Organization, ProjectModel, MembershipResponse, ApiKeyResponse
 - [LLM Connection Types](api-types.md#llm-connection-types): LlmConnection, LlmAdapter (Anthropic/OpenAI/Azure/Bedrock/Google)
 - [Blob Storage](api-types.md#blob-storage-integration-types): BlobStorageIntegrationResponse, export configuration
+- [Audit Log Export](api-types.md#audit-log-export-types): AuditLogExportResponse, UpsertAuditLogExportRequest
 - [Health](api-types.md#health-types): HealthResponse with version and status

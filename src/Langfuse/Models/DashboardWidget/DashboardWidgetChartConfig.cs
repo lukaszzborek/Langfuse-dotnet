@@ -9,8 +9,9 @@ namespace zborek.Langfuse.Models.DashboardWidget;
 ///     <see cref="Type" /> must match the widget's top-level chart type.
 ///     <see cref="RowLimit" /> applies to total-value charts and pivot tables,
 ///     <see cref="Bins" /> applies to histograms,
-///     <see cref="DefaultSort" /> applies to pivot tables, and
-///     <see cref="Thresholds" /> applies to number tiles.
+///     <see cref="DefaultSort" /> applies to pivot tables,
+///     <see cref="Thresholds" /> applies to number tiles, and
+///     <see cref="YScale" /> applies to line, area and vertical bar charts.
 /// </remarks>
 public class DashboardWidgetChartConfig
 {
@@ -54,4 +55,11 @@ public class DashboardWidgetChartConfig
     [JsonPropertyName("thresholds")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DashboardWidgetChartThreshold[]? Thresholds { get; init; }
+
+    /// <summary>
+    ///     Y axis scale for line, area and vertical bar charts. Linear when omitted.
+    /// </summary>
+    [JsonPropertyName("yScale")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DashboardWidgetYScale? YScale { get; init; }
 }
